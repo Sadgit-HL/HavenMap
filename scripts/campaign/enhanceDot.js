@@ -32,8 +32,10 @@ export function dotAt(key, x, y, aspect, markers = []) {
   return best ? best.i : null;
 }
 
-// What a dot takes: { slot, shape, dot, existing, x, y (percent), options: [{ k, cost, steps }] }. existing = stickers already on the other dots of the same action, which is a half of the card
+// What a dot takes: { slot, shape, dot, existing, hexes, x, y (percent), options: [{ k, cost, steps }] }. existing = stickers already on the other dots of the same action, which is a half of the card
 // (top or bottom), whatever ability the dot belongs to.
+// A hex sticker costs 200 / n gold, n the hexes in the area. The dot data has the red hexes printed on the card; each hex already bought on the area (a sticker on another hex dot of
+// the same half of the card) is one more, so `hexes` (for a hex dot) is the n the price uses. No card has two areas with hex dots on one half.
 // opts: level (card level, X counts as 1), jotl (a Jaws of the Lion card), stickers (all sticker keys in display order).
 export function dotChoices(key, slot, markers, aspect, { level = 1, jotl = false, stickers = [] } = {}) {
   const id = slotCardId(key), s = ENHANCE_SLOTS[id]?.[slot];
@@ -42,8 +44,10 @@ export function dotChoices(key, slot, markers, aspect, { level = 1, jotl = false
   if (dot.x) return null;
   const occ = occupiedDots(id, markers, aspect), dots = ENHANCE_DOTS[id] || [];
   const slots = ENHANCE_SLOTS[id], existing = [...occ].filter(i => i !== slot && !dots[i]?.x && slots[i].h === s.h).length;
-  const options = allowedStickers(s.k, stickers, { dot, jotl }).map(k => { const r = enhancementCost(k, dot, { level, existing }); return { k, cost: r.cost, steps: r.steps }; });
-  return { slot, shape: s.k, dot, existing, x: s.x * 100, y: s.y * 100, options };
+  const bought = dot.w === 'area_hex' ? [...occ].filter(i => i !== slot && dots[i]?.w === 'area_hex' && slots[i].h === s.h).length : 0;
+  const hexes = dot.w === 'area_hex' ? Math.max(1, dot.n || 1) + bought : null, priced = hexes === null ? dot : { ...dot, n: hexes };
+  const options = allowedStickers(s.k, stickers, { dot: priced, jotl }).map(k => { const r = enhancementCost(k, priced, { level, existing }); return { k, cost: r.cost, steps: r.steps }; });
+  return { slot, shape: s.k, dot, existing, hexes, x: s.x * 100, y: s.y * 100, options };
 }
 
 // A short name of what a dot enhances, for the popover.

@@ -11,7 +11,8 @@
 //      counted by the half of the dot, not by g
 //   m  1 when the ability targets multiple figures or tiles (doubles the price), 0 otherwise
 //   l  1 when the action has a lost icon and is not a summon action (halves the price)
-//   n  area_hex only: the number of hexes of the area (t and x cells of the pattern)
+//   n  area_hex only: the number of hexes in the area that are there: the red target cells (t) of the pattern, not the empty enhancement spots (x), the self hex or blanks.
+//      The price of a hex sticker is 200 / n; scripts/campaign/enhanceDot.js adds one to n for each hex already bought on the same half of the card.
 //   x  w is 'none': the marker is not an enhancement dot (a stray marker)
 //   u  1 when something is a guess or missing: the multiple targets come from card text, an area has cells other than t, s, x, e, the dot is custom or without a card code match.
 //      These cards are listed in tools/enhancement-dots-report.txt for the owner to confirm (import/enhancement-dot-overrides.json, see the generator's override step).
@@ -32,7 +33,7 @@ const SUMMON_STATS = ['health', 'move', 'attack', 'range'];
 const ALL_TEXT_MULTI = /\b(all|each|every)\b[^.]*\b(allies|ally|enemies|enemy|figures|figure|adjacent|summons)\b|\bany number\b|\bup to\b/i;
 
 const shapeOf = s => (s === 'plus' ? 'diamondPlus' : s);
-const hexCount = pattern => ({ n: [...String(pattern)].filter(c => c === 't' || c === 'x').length, odd: /[ab]/.test(String(pattern)) });
+const hexCount = pattern => ({ n: [...String(pattern)].filter(c => c === 't').length, odd: /[ab]/.test(String(pattern)) });
 
 // Multiple targets of an ability node: certain (a multiTarget key, a target value above 1, an area) or guessed from card text.
 function multiOf(node, grantMulti) {

@@ -4,7 +4,7 @@ import { MARK_STICKERS } from '../../scripts/campaign/classTokens.js';
 import { ENHANCE_SLOTS } from '../../scripts/games/card_enhancement_slots.js';
 import { ENHANCE_DOTS } from '../../scripts/games/card_enhancement_dots.js';
 import { dotAt, dotChoices, occupiedDots, DOT_HIT } from '../../scripts/campaign/enhanceDot.js';
-import { enhanceCard, setCharacter } from '../../scripts/campaign/edit.js';
+import { enhanceCard, setCharacter, addMarker } from '../../scripts/campaign/edit.js';
 import { withChars } from './helpers.mjs';
 import { normalize, classByName } from '../../scripts/campaign/record.js';
 import { CARDS } from '../../scripts/games/gh2_cards.js';
@@ -25,6 +25,18 @@ const move = { w: 'move' }, atk = { w: 'attack' };
 const ok = (shape, list, opts) => assert.deepEqual(allowedStickers(shape, MARK_STICKERS, opts), MARK_STICKERS.filter(k => list.includes(k)));
 
 export const tests = {
+  'safeguard and regenerate cannot be enhanced in Gloomhaven 2nd edition (owner, 2026-11-28)'() {
+    for (const k of ['safeguard', 'regenerate']) {
+      assert.ok(!MARK_STICKERS.includes(k), `${k} is not a sticker`);
+      assert.ok(!POSITIVE.includes(k) && !ELEMENTS.includes(k) && !NEGATIVE.includes(k), `${k} is in no category`);
+      for (const shape of ['square', 'circle', 'diamond', 'diamondPlus', 'hex']) assert.equal(accepts(shape, k, {}), false, `${shape} takes ${k}`);
+    }
+    assert.deepEqual(allowedStickers('diamondPlus', [...MARK_STICKERS, 'safeguard', 'regenerate'], {}).filter(k => ['safeguard', 'regenerate'].includes(k)), []);
+    const r = withChars(1), c = r.chars[0];
+    r.chars[0].mk = r.chars[0].mk || {};
+    r.chars[0].deck = [1]; r.chars[0].bench = r.chars[0].bench || [];
+    for (const k of ['safeguard', 'regenerate']) assert.equal(addMarker(r, c.id, 'c:1', { k, s: 1, x: 50, y: 50 }), r, `a new ${k} sticker is refused`);
+  },
   'enhancement rules: every sticker is in a category and the categories do not overlap'() {
     const cat = [...ELEMENTS, ...NEGATIVE, ...POSITIVE, 'plus_one', 'jump', 'hex_attack'];
     assert.deepEqual([...cat].sort(), [...MARK_STICKERS].sort());
@@ -128,6 +140,48 @@ export const tests = {
     assert.equal(cost([at(b)]).existing, 1);                                                    // another ability of the same half counts
     assert.equal(cost([at(other)]).existing, 0);                                                // the other half does not
     assert.equal(cost([at(b), at(other)]).existing, 1);
+  },
+  // ---- the price of a hex sticker: 200 / n, n the red hexes of the area, one more for each hex already bought on it (owner, 2026-11-28)
+  'hex price: n counts the red hexes of the pattern only, not the empty enhancement spots or the self hex'() {
+    const id = CARDS.find(c => c.slug === 'blinding-vortex').id, dots = ENHANCE_DOTS[id], i = dots.findIndex(d => d.w === 'area_hex');
+    assert.equal(dots[i].n, 6, 'pattern s_tt_ttt_tx: 6 red hexes, 1 spot, the self hex');
+    const ch = dotChoices(`c:${id}`, i, [], ASP, { level: 1, stickers: MARK_STICKERS }), hex = ch.options.find(o => o.k === 'hex_attack');
+    assert.equal(ch.hexes, 6);
+    assert.equal(hex.steps[0].value, 34, '200 / 6 rounded up');
+    assert.equal(hex.steps[0].label, 'Base, 200 / 6 hexes');
+    assert.deepEqual(hex.steps.map(x => [x.label.startsWith('Base') ? 'Base' : x.label, x.value]), [['Base', 34], ['Lost action', -17]], 'the action is a lost one: halved');
+    assert.equal(hex.cost, 17);
+  },
+  'hex price: each hex already bought on the area is one more hex, the same area only'() {
+    const id = CARDS.find(c => c.slug === 'careful-attunement').id, key = `c:${id}`, dots = ENHANCE_DOTS[id], sl = ENHANCE_SLOTS[id];
+    const hexes = dots.map((d, i) => i).filter(i => dots[i].w === 'area_hex'), n = dots[hexes[0]].n;
+    assert.equal(hexes.length, 3);
+    const at = i => ({ x: sl[i].x * 100, y: sl[i].y * 100, s: 1 });
+    const price = (slot, markers) => { const ch = dotChoices(key, slot, markers, ASP, { level: 1, stickers: MARK_STICKERS }); return { hexes: ch.hexes, base: ch.options.find(o => o.k === 'hex_attack').steps[0].value, cost: ch.options.find(o => o.k === 'hex_attack').cost }; };
+    assert.deepEqual(price(hexes[1], []), { hexes: n, base: Math.ceil(200 / n), cost: Math.ceil(200 / n) });
+    const one = price(hexes[1], [at(hexes[0])]);
+    assert.equal(one.hexes, n + 1);
+    assert.equal(one.base, Math.ceil(200 / (n + 1)));
+    assert.equal(one.cost, Math.ceil(200 / (n + 1)) + 75, 'the enhancement already on the action still adds 75');
+    const two = price(hexes[2], [at(hexes[0]), at(hexes[1])]);
+    assert.equal(two.hexes, n + 2);
+    assert.equal(two.base, Math.ceil(200 / (n + 2)));
+    assert.equal(price(hexes[1], [at(hexes[0])]).hexes, n + 1, 'a sticker on the dot itself is not counted twice');
+    const sameDot = price(hexes[0], [at(hexes[0])]);                                       // the dot under pricing is occupied itself: it does not count
+    assert.equal(sameDot.hexes, n);
+  },
+  'hex price: a top area and a bottom area grow apart (Twin Lances)'() {
+    const id = CARDS.find(c => c.slug === 'twin-lances').id, key = `c:${id}`, dots = ENHANCE_DOTS[id], sl = ENHANCE_SLOTS[id];
+    const top = dots.findIndex((d, i) => d.w === 'area_hex' && sl[i].h === 't'), bottom = dots.findIndex((d, i) => d.w === 'area_hex' && sl[i].h === 'b');
+    assert.ok(top >= 0 && bottom >= 0);
+    const at = i => ({ x: sl[i].x * 100, y: sl[i].y * 100, s: 1 });
+    const hexesOf = (slot, markers) => dotChoices(key, slot, markers, ASP, { level: 1, stickers: MARK_STICKERS }).hexes;
+    assert.equal(hexesOf(bottom, [at(top)]), dots[bottom].n, 'a hex bought on the top area does not enlarge the bottom one');
+    assert.equal(hexesOf(top, [at(bottom)]), dots[top].n);
+  },
+  'hex price: a dot that is not a hex has no hex count'() {
+    const { key, slot } = setup(), ch = dotChoices(key, slot, [], ASP, { level: 1, stickers: MARK_STICKERS });
+    assert.equal(ch.hexes, null);
   },
   'enhancement dot: enhanceCard places the sticker, takes the gold and adds the price to the card'() {
     const { r, cid, key, s } = setup(200), n = enhanceCard(r, cid, key, { k: 'plus_one', x: s.x * 100, y: s.y * 100 }, 50), c = n.chars[0];

@@ -11,7 +11,7 @@
 // Sticker categories (the sticker names of MARK_STICKERS in classTokens.js)
 export const ELEMENTS = ['air', 'earth', 'fire', 'ice', 'light', 'dark', 'wild'];
 export const NEGATIVE = ['poison', 'wound', 'muddle', 'immobilize', 'stun', 'disarm', 'curse'];
-export const POSITIVE = ['bless', 'strengthen', 'regenerate', 'ward', 'safeguard'];
+export const POSITIVE = ['bless', 'strengthen', 'ward'];                     // safeguard and regenerate cannot be enhanced in Gloomhaven 2nd edition (owner, 2026-11-28)
 const SQUARE = ['plus_one', 'jump'];                                      // square stickers: +1, and jump on a non-summon move
 
 // Base cost in gold of a +1 sticker by what the dot enhances (rules appendix D)
@@ -22,7 +22,7 @@ export const PLUS_ONE_COST = {
 // Base cost of the other stickers. null: the rules list no price (the owner enters it)
 export const STICKER_COST = {
   jump: 60, ward: 75, strengthen: 100, bless: 75, wound: 75, poison: 50, immobilize: 150, muddle: 40, curse: 150, disarm: 150,
-  stun: null, regenerate: null, safeguard: null,
+  stun: null,
   air: 100, earth: 100, fire: 100, ice: 100, light: 100, dark: 100, wild: 150,
 };
 // The ability a +1 sticker on a dot is priced as.
@@ -49,7 +49,7 @@ export function accepts(shape, sticker, opts = {}) {
 export const offered = (shape, sticker, opts = {}) => accepts(shape, sticker, opts) && (sticker !== 'plus_one' || PLUS_ONE_COST[plusOneAbility(opts.dot)] !== undefined);
 export const allowedStickers = (shape, all, opts = {}) => all.filter(k => offered(shape, k, opts));
 
-// Base cost of a sticker on a dot before the modifiers; null when the rules give no price.
+// Base cost of a sticker on a dot before the modifiers; null when the rules give no price. A hex: 200 gold divided by dot.n, the hexes in the area (rounded up).
 export function baseCost(sticker, dot) {
   if (sticker === 'hex_attack') return Math.ceil(HEX_COST / Math.max(1, dot?.n || 1));
   if (sticker === 'plus_one') return PLUS_ONE_COST[plusOneAbility(dot)] ?? null;
@@ -66,7 +66,7 @@ export function enhancementCost(sticker, dot, opts = {}) {
   const base = baseCost(sticker, dot);
   if (base === null) return { cost: null, steps: [] };
   const lv = Math.max(1, Number(opts.level) || 1), ex = Math.max(0, Number(opts.existing) || 0);
-  const steps = [{ label: 'Base', value: base, sum: base }];
+  const steps = [{ label: sticker === 'hex_attack' ? `Base, 200 / ${Math.max(1, dot?.n || 1)} hexes` : 'Base', value: base, sum: base }];
   let c = base;
   const step = (label, next) => { steps.push({ label, value: next - c, sum: next }); c = next; };
   const noDouble = sticker === 'hex_attack' || ELEMENTS.includes(sticker) || (sticker === 'plus_one' && plusOneAbility(dot) === 'target');
