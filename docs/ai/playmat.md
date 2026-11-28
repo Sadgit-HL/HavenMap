@@ -12,7 +12,7 @@ Code: `campaign/playmat.js` (markup, modals, dock, settings), `campaign/playmat.
 4. Perks and masteries (modal).
 5. Personal quest and notes (journal modal).
 6. Battle goal (journal modal).
-7. Header: class, name, player, level, XP with thresholds, gold, inherited perks, traits.
+7. Header: class, name, player, level, XP with thresholds, gold, inherited perks, traits. From 1040 px wide it is one row of about 80 px (end of `playmat.css`, 2026-11-28): the XP block and the name shrink (the name gets an ellipsis), the class tokens stay on one line, the dividers go and the portrait is 56 px; the BGG buttons and the numbers keep their size. Narrower windows wrap into two rows as before. Checked in headless Edge at 1536 to 1039 px for Hail, Blinkblade, Soothsinger and Metal Mosaic with a long name.
 8. Character mat, front and back (modal).
 9. Class portrait.
 10. Easy copy of BGG codes.

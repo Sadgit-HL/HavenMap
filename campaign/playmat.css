@@ -480,3 +480,16 @@ html.phone .pm .restmodal .itcard{width:min(240px,70vw)}
 .pm .pcell.itemcell{aspect-ratio:196/300}
 .pm .rxcard{position:relative;aspect-ratio:5/7;border-radius:8px;overflow:hidden;background:#120f0b;box-shadow:0 4px 10px rgba(0,0,0,.5);flex:none;outline:2px solid var(--accent);outline-offset:-2px}
 .pm .rxcard img{display:block;width:100%;height:100%;object-fit:cover}
+/* Header on a laptop window (2026-11-28): from 1040px wide the header stays on one row instead of wrapping into a second one (that took too much height). The XP block and the
+   name shrink (the name gets an ellipsis, the full name is in the character menu), the class tokens stay on one line, the dividers go, the portrait is smaller. The BGG buttons and
+   all numbers keep their size. Narrower windows wrap as before. */
+@media (min-width:1040px){
+  .pm .hud{flex-wrap:nowrap;gap:10px}
+  .pm .hud .sep{display:none}
+  .pm .hud .portrait{width:56px;height:56px}
+  .pm .hud .who{min-width:0;flex:0 1 auto}
+  .pm .hud .chname{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pm .hud .who .chips{flex-wrap:nowrap;overflow:hidden}
+  .pm .hud .xp{flex:0 1 240px;min-width:110px}
+  .pm .hud .counters{flex-wrap:nowrap;flex:none}
+}
