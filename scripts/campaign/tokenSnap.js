@@ -125,6 +125,21 @@ export function forwardSlot(key, x, y, aspect, others = []) {
   return null;
 }
 
+// Which circle a marker sits on: { n (1 for the first circle of its track), t (track), tracks (how many tracks the card has) }, or null when the key has no circles or the
+// point is not on one (farther than the snap reach from the nearest circle centre). Used by the history to say "circle 1 to 2".
+export function circleOf(key, x, y, aspect) {
+  const slots = tokenSlots(key);
+  if (!slots?.length) return null;
+  let best = null;
+  slots.forEach((s, i) => {
+    const dist = Math.hypot(x / 100 - s.x, (y / 100 - s.y) * aspect);
+    if (dist <= SNAP_REACH * s.r && (!best || dist < best.dist)) best = { dist, i };
+  });
+  if (!best) return null;
+  const t = slots[best.i].t || 0;
+  return { n: slots.filter((s, i) => i <= best.i && (s.t || 0) === t).length, t, tracks: new Set(slots.map(s => s.t || 0)).size };
+}
+
 // The tokens of a card or item side that the context menu can move one circle forward: for each half ('t', 'b') the last token placed there, with the circle it
 // would go to ({ x, y, slot }, or null at the end of its track). `markers` are the markers of the key ({ x, y, s? }). Empty for a key without circles or without tokens.
 export function forwardMoves(key, markers, aspect) {

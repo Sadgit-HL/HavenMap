@@ -5,6 +5,7 @@
 import { SCN_STATE_NAME, availableSet, zoneOf } from './record.js';
 import { CARDS } from '../games/gh2_cards.js';
 import { tokenDefs } from './classTokens.js';
+import { circleOf } from './tokenSnap.js';
 import { perkList, drawState, amOwner } from './amdDeck.js';
 import { monOf, monsterById, deckState, deckCard } from './monsters.js';
 import { MASTERIES } from '../games/masteries.js';
@@ -21,6 +22,7 @@ const fmt = v => (v === undefined || v === null || v === '' ? '-' : typeof v ===
 const diffList = (a = [], b = []) => ({ add: b.filter(x => !a.some(y => same(x, y))), del: a.filter(x => !b.some(y => same(x, y))) });
 const plusMinus = ({ add, del }) => [add.length ? `+${add.join(', +')}` : '', del.length ? `-${del.join(', -')}` : ''].filter(Boolean).join(' ');
 const CARD = new Map(CARDS.map(c => [c.id, c]));
+const MOVE_ASPECT = 1050 / 750;                    // the printed card; only the nearest circle matters, which this tells well enough for items too
 const ZONE_NAME = { hand: 'hand', active: 'active area', play1: 'play slot 1', play2: 'play slot 2', discard: 'discard pile', lost: 'lost pile' };
 const cardLabel = id => {
   const k = CARD.get(id);
@@ -55,11 +57,18 @@ const HANDLED = new Set(['ver', 'log', 'v', 'evlog', 'name', 'players', 'party',
 
 // Counters that change by small steps (XP, gold, tokens, quest counts) are folded: a change of the same counter by the same user within
 // `windowMs` of an earlier entry is merged into it ("Sam: gold 42 to 47 (+5)"), and the entry is dropped when the counter ends where it began.
+// A token that hops along the circles of a card reads "...: circle 1 to 2", so it folds the same way ("circle 1 to 3 (+2)").
 const COUNTER = /^(.+) (-?\d+) to (-?\d+)(?: of (\d+))?(?: \(([+-]\d+)\))?$/;
+const MOVED = /: moved (token|sticker) /;
 export function foldLog(log, entries, windowMs = 4000) {
   const out = [...log];
   for (const e of entries) {
     const m = COUNTER.exec(e.d);
+    if (!m && MOVED.test(e.d)) {                                                      // the same marker moved again (arrow nudges): one line, with the time of the last move
+      let dup = -1;
+      for (let i = out.length - 1; i >= 0 && e.t - out[i].t <= windowMs; i--) if (out[i].d === e.d && out[i].u === e.u && out[i].tab === e.tab && out[i].kind === e.kind) { dup = i; break; }
+      if (dup >= 0) { out[dup] = { ...out[dup], t: e.t }; continue; }
+    }
     let j = -1;
     if (m) for (let i = out.length - 1; i >= 0 && e.t - out[i].t <= windowMs; i--) {
       const p = COUNTER.exec(out[i].d);
@@ -225,12 +234,23 @@ export function describeChange(a, b, opts = {}) {
         continue;
       }
       if (k === 'mk') {
-        const cnt = a => { const r = {}; (a || []).forEach(m => { const q = `${m.s ? 'sticker' : 'token'}|${m.k}`; r[q] = (r[q] || 0) + 1; }); return r; };   // counts only: moving a marker is not logged
+        const cnt = a => { const r = {}; (a || []).forEach(m => { const q = `${m.s ? 'sticker' : 'token'}|${m.k}`; r[q] = (r[q] || 0) + 1; }); return r; };   // counts: adds and removes; moves are compared below
         keys(o.mk, c.mk).forEach(key => {
-          const x = cnt(o.mk?.[key]), y = cnt(c.mk?.[key]), on = key.startsWith('i:') ? `item #${key.slice(2)}` : cardLabel(Number(key.slice(2)));
+          const x = cnt(o.mk?.[key]), y = cnt(c.mk?.[key]), on = key.startsWith('i:') ? `item #${key.slice(2).replace(/b$/, '')}${key.endsWith('b') ? ' (back)' : ''}` : cardLabel(Number(key.slice(2)));
           keys(x, y).forEach(q => {
             const d = (y[q] || 0) - (x[q] || 0), [kind, name] = q.split('|');
             if (d) add('Mercenaries', 'Marker', `${c.name}: ${d > 0 ? 'added' : 'removed'} ${kind} ${name.replace(/_/g, ' ')}${Math.abs(d) > 1 ? ` x${Math.abs(d)}` : ''} ${d > 0 ? 'to' : 'from'} ${on}`);
+          });
+          // moves: the same list with the same markers in the same places in the list, some at another point (an add or a remove changes the length and is the lines above)
+          const la = o.mk?.[key] || [], lb = c.mk?.[key] || [];
+          if (la.length !== lb.length) return;
+          la.forEach((m, i) => {
+            const n = lb[i];
+            if (!n || m.k !== n.k || !!m.s !== !!n.s || (m.x === n.x && m.y === n.y)) return;
+            const label = `${c.name}: moved ${n.s ? 'sticker' : 'token'} ${String(n.k).replace(/_/g, ' ')} on ${on}`;
+            const a = n.s ? null : circleOf(key, m.x, m.y, MOVE_ASPECT), b = n.s ? null : circleOf(key, n.x, n.y, MOVE_ASPECT);
+            if (a && b) { if (a.t !== b.t || a.n !== b.n) add('Mercenaries', 'Marker', `${label}${a.tracks > 1 ? ` (track ${b.t + 1})` : ''}: circle ${a.n} to ${b.n}`); }
+            else add('Mercenaries', 'Marker', `${label}${a ? `, off circle ${a.n}` : b ? `, to circle ${b.n}` : ''}`);
           });
         });
         continue;
