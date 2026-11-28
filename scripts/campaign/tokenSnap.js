@@ -125,6 +125,26 @@ export function forwardSlot(key, x, y, aspect, others = []) {
   return null;
 }
 
+// The tokens of a card or item side that the context menu can move one circle forward: for each half ('t', 'b') the last token placed there, with the circle it
+// would go to ({ x, y, slot }, or null at the end of its track). `markers` are the markers of the key ({ x, y, s? }). Empty for a key without circles or without tokens.
+export function forwardMoves(key, markers, aspect) {
+  if (!hasTokenSlots(key)) return [];
+  const last = {};
+  markers.forEach((m, i) => { if (!m.s) { const at = slotOf(key, m.x, m.y, aspect); if (at) last[at.h] = i; } });
+  return ['t', 'b'].filter(h => last[h] != null).map(h => {
+    const idx = last[h], m = markers[idx];
+    return { h, idx, to: forwardSlot(key, m.x, m.y, aspect, markers.filter((_, i) => i !== idx)) };
+  });
+}
+
+// The token the arrow keys move while the pointer hovers a card or item: the last token on the track under the pointer (px, py in percent of the picture). An ability card has
+// a track per half, the one nearest to the pointer; an item has one track, wherever on the picture the pointer is. -1 when there is none.
+export function hoverTokenIndex(key, markers, px, py, aspect) {
+  if (!hasTokenSlots(key)) return -1;
+  const track = String(key).startsWith('i:') ? 0 : trackAtPoint(key, px, py, aspect);
+  return track == null ? -1 : lastTokenOnTrack(key, markers, aspect, track);
+}
+
 // --- enhancement dots: stickers snap to the enhancement markers printed on an ability card (positions: scripts/games/card_enhancement_slots.js) ---
 // A sticker takes any shape of dot (the owner confirmed the positions of all cards; no rule for which sticker fits which shape is checked). Tokens take no dot.
 export const ENH_REACH = 0.05;      // a drop snaps when it lands within this many card widths of a dot centre

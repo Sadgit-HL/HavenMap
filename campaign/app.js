@@ -16,8 +16,7 @@ import { playmatHtml, markersHtml, XP_STEPS, turnPost, cardsPost, goalRollCode, 
 import { tokenDefs, markerTokens, MARK_STICKERS, markLabel, stickerImage } from '../scripts/campaign/classTokens.js';
 import { dotAt, dotChoices, dotName } from '../scripts/campaign/enhanceDot.js';
 import { openDotPopover } from './dotPopover.js';
-import { snapToSlot, stepToSlot, snapToEnhancement, stepToEnhancement, hasEnhancementSlots, hasTokenSlots, slotCardId, trackAtPoint, lastTokenOnTrack, slotOf, forwardSlot } from '../scripts/campaign/tokenSnap.js';
-import { TOKEN_SLOTS } from '../scripts/games/card_token_slots.js';
+import { snapToSlot, stepToSlot, snapToEnhancement, stepToEnhancement, hasEnhancementSlots, hasTokenSlots, slotCardId, forwardMoves, hoverTokenIndex } from '../scripts/campaign/tokenSnap.js';
 import { bannerUrl, bannerCode } from '../scripts/campaign/bggBanners.js';
 import { GH2_PQ } from '../scripts/games/gh2_pq_text.js';
 import { morphInto } from './morph.js';
@@ -2315,19 +2314,17 @@ function flipPlayed(f) {
 }
 // Context menu entries that move a token on a card with circles one circle forward along its track: one line for a token in the top half and one for
 // a token in the bottom half of the card (the last token placed in that half); disabled at the end of the track. Nothing for a card without circles or tokens.
-function tokenMoveEntries(c, id) {
-  const key = `c:${id}`, list = c?.mk?.[key] || [], asp = 1050 / 750;
-  if (!TOKEN_SLOTS[id] || !list.some(m => !m.s)) return [];
-  const last = {};                                                                      // half -> index of its last token
-  list.forEach((m, i) => { if (!m.s) { const at = slotOf(key, m.x, m.y, asp); if (at) last[at.h] = i; } });
-  const halves = ['t', 'b'].filter(h => last[h] != null);
-  const lines = halves.map(h => {
-    const idx = last[h], m = list[idx], to = forwardSlot(key, m.x, m.y, asp, list.filter((_, i) => i !== idx));
-    const label = halves.length > 1 ? `Move ${h === 't' ? 'top' : 'bottom'} token forward` : 'Move token forward';
+// `key` is the marker key of the card ('c:<id>') or of the item side that shows ('i:<id>', 'i:<id>b'); `asp` the picture's height over its width.
+function tokenMoveEntries(c, key, asp = 1050 / 750) {
+  const moves = forwardMoves(key, c?.mk?.[key] || [], asp);
+  const lines = moves.map(({ h, idx, to }) => {
+    const label = moves.length > 1 ? `Move ${h === 't' ? 'top' : 'bottom'} token forward` : 'Move token forward';
     return { label, disabled: !to, run: () => to && commit(ed.moveMarker(record, c.id, key, idx, to.x, to.y)) };
   });
   return lines.length ? [{ sep: true }, ...lines] : [];
 }
+// The aspect of a picture shown in the page (the real one once it has loaded), else the printed 1050 to 750.
+const picAspect = img => (img?.naturalWidth ? img.naturalHeight / img.naturalWidth : 1050 / 750);
 // Context menu of the playmat (right click, long press): cards, piles, counters, deck cards. Each action calls the same edit functions as the normal UI.
 registerMenu({
   sel: '.pm .rxcard',
@@ -2336,7 +2333,7 @@ registerMenu({
     const owner = el.dataset.owner, id = Number(el.dataset.card), e = record?.chars.find(x => x.id === owner)?.rx?.[id];
     if (!e) return [];
     return [{ label: 'Zoom', run: () => cardPreview.show(el, true) }, { label: 'Edit marker or sticker', run: () => openMarkers(`c:${id}`, owner) },
-      ...tokenMoveEntries(record.chars.find(x => x.id === owner), id),
+      ...tokenMoveEntries(record.chars.find(x => x.id === owner), `c:${id}`),
       { sep: true }, { header: 'Return to the Sawbones' },
       { label: 'Discard', run: () => commit(ed.returnPrescription(record, owner, id, 'discard')) },
       { label: 'Lost', run: () => commit(ed.returnPrescription(record, owner, id, 'lost')) }];
@@ -2363,13 +2360,13 @@ registerMenu({
       return [{ header: 'Move to' }, ...moves, { sep: true },
         { label: 'Move to start', run: () => commit(ed.moveCard(record, c.id, id, 'hand', { before: hand0[0] })) },
         { label: 'Move to end', run: () => commit(ed.moveCard(record, c.id, id, 'hand', { before: null })) },
-        { sep: true }, zoom, marker, ...tokenMoveEntries(c, id)];
+        { sep: true }, zoom, marker, ...tokenMoveEntries(c, `c:${id}`)];
     }
     if (flip) {
       const give = c.cls === 'Sawbones' ? record.chars.filter(x => x.id !== c.id).map(x => ({ label: x.name, run: () => commit(ed.givePrescription(record, c.id, id, x.id)) })) : [];
       return [zoom, ...(give.length ? [{ sep: true }, { header: 'Give prescription to' }, ...give] : []), { sep: true }, { header: 'Move to' }, ...moves];
     }
-    return [zoom, marker, ...tokenMoveEntries(c, id), { sep: true }, { header: 'Move to' }, ...moves];
+    return [zoom, marker, ...tokenMoveEntries(c, `c:${id}`), { sep: true }, { header: 'Move to' }, ...moves];
   },
 });
 registerMenu({
@@ -2380,7 +2377,8 @@ registerMenu({
     const states = c ? [[0, 'Available'], [1, 'Spent'], [2, 'Consumed']].map(([v, label]) => ({ label, disabled: cur === v, run: () => commit(ed.setItemState(record, c.id, el.dataset.id, v)) })) : [];
     const canFlip = c && itemBackUrl(ITEMS.find(x => String(x.id) === el.dataset.id));
     const flip = canFlip ? [{ label: mine?.f ? 'Flip to the front' : 'Flip to the back', run: () => flipItem(c.id, el.dataset.id, !mine?.f) }] : [];
-    return [...(states.length ? [{ header: 'State' }, ...states, { sep: true }] : []), ...flip, { label: 'Zoom', run: () => cardPreview.show(el, true) }, { label: 'Add marker', run: () => openMarkers(`i:${el.dataset.id}`) }];
+    return [...(states.length ? [{ header: 'State' }, ...states, { sep: true }] : []), ...flip, { label: 'Zoom', run: () => cardPreview.show(el, true) }, { label: 'Add marker', run: () => openMarkers(`i:${el.dataset.id}`) },
+      ...tokenMoveEntries(c, itemMarkKey(c, el.dataset.id), picAspect(el.querySelector(':scope > img')))];
   },
 });
 registerMenu({
@@ -2588,8 +2586,8 @@ function mkSelOf(c) {
 }
 const mkChar = () => (pm.modal === 'cardmk' && pm.mkOwner ? record?.chars.find(x => x.id === pm.mkOwner) : null) || pmChar();   // the marker editor works on the owner of a given prescription
 // The marker key of the card in the editor: 'c:<id>', 'i:<id>' for an item, 'i:<id>b' while the item shows its back (the markers belong to the side that shows).
-const itemSide = () => { const it = mkChar()?.items.find(x => String(x.id) === String(pm.itemId)); return it?.f && itemBackUrl(itemById.get(it.id)) ? 'b' : ''; };
-const mkKeyNow = () => (pm.modal === 'item' ? `i:${pm.itemId}${itemSide()}` : pm.modal === 'cardmk' ? pm.mkKey : null);
+const itemMarkKey = (ch, id) => { const it = ch?.items.find(x => String(x.id) === String(id)); return `i:${id}${it?.f && itemBackUrl(itemById.get(it.id)) ? 'b' : ''}`; };
+const mkKeyNow = () => (pm.modal === 'item' ? itemMarkKey(mkChar(), pm.itemId) : pm.modal === 'cardmk' ? pm.mkKey : null);
 function openMarkers(key, owner = null) {
   pm.sheet = null; pm.mkIdx = -1; pm.mkOwner = owner;
   if (key.startsWith('i:')) { pm.itemId = key.slice(2); pm.modal = 'item'; } else { pm.mkKey = key; pm.modal = 'cardmk'; }
@@ -2624,10 +2622,11 @@ function mkNudge(c, key, idx, dx, dy, aspect = null) {
 // Arrow keys: in the open marker editor they move the selected marker like the arrow buttons; over a card on the playmat (no modal) they hop its
 // character token to the next circle. Not while typing in a field.
 const MK_KEYS = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] };
-let hoverAc = null;                                                                     // the playmat card under the pointer: { el, card, owner, cx, cy }
+let hoverAc = null;                                                                     // the playmat card or item under the pointer: { el, card (item: the item id, item: true), owner, cx, cy }
 const hoverCard = e => {
-  const el = e.target.closest?.('.pm .ac[data-card], .pm .rxcard[data-card]');
-  hoverAc = el ? { el, card: el.dataset.card, owner: el.dataset.owner || el.dataset.char, cx: e.clientX, cy: e.clientY } : null;   // el stays in place when the hand zooms; its face (.acf) is what the pointer sees
+  const el = e.target.closest?.('.pm .ac[data-card], .pm .rxcard[data-card], .pm .it[data-itemstate]');
+  hoverAc = !el ? null : el.matches('.it') ? { el, item: true, card: el.dataset.id, owner: el.dataset.char, cx: e.clientX, cy: e.clientY }
+    : { el, card: el.dataset.card, owner: el.dataset.owner || el.dataset.char, cx: e.clientX, cy: e.clientY };   // el stays in place when the hand zooms; its face (.acf) is what the pointer sees
 };
 main.addEventListener('pointerover', hoverCard);
 main.addEventListener('pointermove', hoverCard);
@@ -2642,11 +2641,12 @@ document.addEventListener('keydown', e => {
     mkNudge(c, key, pm.mkIdx, d[0], d[1]);
     return;
   }
-  if (pm.modal || !hoverAc || !TOKEN_SLOTS[hoverAc.card] || !hoverAc.el.isConnected) return;
-  const c = record?.chars.find(x => x.id === hoverAc.owner), key = `c:${hoverAc.card}`, list = c?.mk?.[key] || [];
-  const r = (hoverAc.el.querySelector(':scope > .acf') || hoverAc.el).getBoundingClientRect(), asp = 1050 / 750;     // the zoomed face, not the card's resting place
-  const track = trackAtPoint(key, ((hoverAc.cx - r.left) / r.width) * 100, ((hoverAc.cy - r.top) / r.height) * 100, asp);    // the track of the hovered half, nearest to the pointer
-  const idx = track == null ? -1 : lastTokenOnTrack(key, list, asp, track);                       // the last token placed on that track
+  if (pm.modal || !hoverAc || !hoverAc.el.isConnected) return;
+  const c = record?.chars.find(x => x.id === hoverAc.owner), key = hoverAc.item ? itemMarkKey(c, hoverAc.card) : `c:${hoverAc.card}`;
+  if (!hasTokenSlots(key)) return;
+  const face = hoverAc.item ? (hoverAc.el.querySelector(':scope > img') || hoverAc.el) : (hoverAc.el.querySelector(':scope > .acf') || hoverAc.el);   // an ability card: the zoomed face, not its resting place
+  const r = face.getBoundingClientRect(), asp = hoverAc.item ? picAspect(face) : 1050 / 750;
+  const idx = hoverTokenIndex(key, c?.mk?.[key] || [], ((hoverAc.cx - r.left) / r.width) * 100, ((hoverAc.cy - r.top) / r.height) * 100, asp);   // the last token on the track under the pointer
   if (idx < 0) return;
   e.preventDefault(); e.stopImmediatePropagation();
   mkNudge(c, key, idx, d[0], d[1], asp);

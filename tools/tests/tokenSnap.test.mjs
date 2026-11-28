@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { snapToEnhancement, stepToEnhancement, hasEnhancementSlots, snapToSlot, stepToSlot, slotOf, forwardSlot, trackOf, trackAtPoint, lastTokenOnTrack, slotCardId, SNAP_REACH } from '../../scripts/campaign/tokenSnap.js';
 import { TOKEN_SLOTS } from '../../scripts/games/card_token_slots.js';
 import { ITEM_TOKEN_SLOTS } from '../../scripts/games/item_token_slots.js';
-import { tokenSlots, hasTokenSlots } from '../../scripts/campaign/tokenSnap.js';
+import { tokenSlots, hasTokenSlots, forwardMoves, hoverTokenIndex } from '../../scripts/campaign/tokenSnap.js';
 import { ITEMS } from '../../scripts/campaign/itemList.js';
 import { addMarker, giveItem, setItemUnlocked, setEquippedItems } from '../../scripts/campaign/edit.js';
 import { withChars } from './helpers.mjs';
@@ -161,6 +161,31 @@ export const tests = {
     const f = forwardSlot('i:28', a[0].x, a[0].y, ASPECT);
     assert.equal(f.slot, 1);
     assert.equal(forwardSlot('i:28', a[2].x, a[2].y, ASPECT), null);
+  },
+  'item circles: the menu moves the last token forward, one entry per half, none at the end of the track'() {
+    const a = ITEM_TOKEN_SLOTS['28'].map(pct), at = i => ({ x: a[i].x, y: a[i].y });
+    assert.deepEqual(forwardMoves('i:28', [], ASPECT), [], 'no token, no entry');
+    assert.deepEqual(forwardMoves('i:5', [at(0)], ASPECT), [], 'an item without circles');
+    const m = forwardMoves('i:28', [at(0)], ASPECT);
+    assert.equal(m.length, 1);
+    assert.deepEqual([m[0].h, m[0].idx, m[0].to.slot], ['b', 0, 1]);
+    assert.equal(forwardMoves('i:28', [at(0), at(1)], ASPECT)[0].idx, 1, 'the last token placed moves');
+    assert.equal(forwardMoves('i:28', [at(0), at(1)], ASPECT)[0].to.slot, 2);
+    assert.equal(forwardMoves('i:28', [at(2)], ASPECT)[0].to, null, 'at the end of the track: disabled');
+    assert.equal(forwardMoves('i:28', [{ ...at(0), s: 1 }], ASPECT).length, 0, 'a sticker is not a token');
+    assert.equal(forwardMoves('i:28b', [at(0)], ASPECT).length, 0, 'the back has no circles');
+    const c = forwardMoves(key, [pct(slots[0])], ASPECT);                                  // an ability card as before
+    assert.equal(c[0].to.slot, slots.findIndex((s, i) => i > 0 && (s.t || 0) === (slots[0].t || 0)));
+  },
+  'item circles: the hotkey finds the last token of an item wherever the pointer is, a card by the track under it'() {
+    const a = ITEM_TOKEN_SLOTS['28'].map(pct), toks = [{ x: a[0].x, y: a[0].y }, { x: a[1].x, y: a[1].y }];
+    assert.equal(hoverTokenIndex('i:28', toks, 50, 10, ASPECT), 1, 'the top of the picture counts');
+    assert.equal(hoverTokenIndex('i:28', toks, 50, 90, ASPECT), 1);
+    assert.equal(hoverTokenIndex('i:28', [], 50, 90, ASPECT), -1);
+    assert.equal(hoverTokenIndex('i:5', toks, 50, 90, ASPECT), -1, 'no circles');
+    assert.equal(hoverTokenIndex('i:28', [{ ...toks[0], s: 1 }], 50, 90, ASPECT), -1, 'a sticker is not a token');
+    const p = pct(slots[0]);
+    assert.equal(hoverTokenIndex(key, [p], p.x, p.y, ASPECT), 0, 'an ability card: the track at the pointer');
   },
   'item circles: the record takes a marker on the back of an item the character owns, not on any other back'() {
     let r = withChars(1);
