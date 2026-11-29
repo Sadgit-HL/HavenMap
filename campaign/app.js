@@ -66,7 +66,7 @@ let sub = '';                      // sub-tab under Mercenaries: a character id 
 const editPages = new Set();        // pages (top-level tabs) currently in edit mode; each page has its own Edit button
 let editing = false;               // derived in render(): is the visible page being edited
 const history = [];                                   // own edits for undo, newest last: { before, after } (records)
-const view = { flowFull: false, flowPos: null, scnView: 'table', logKind: 'all', logUser: 'all', logTab: 'all', flowShow: 'progress', flowLane: '', flowZoom: 'm', scnSel: null, scnStatus: '', scnSearch: '', scnSort: { col: '', dir: 1 }, itemSlot: '', itemSearch: '', itemGold: '', itemShow: 'unlocked', itemView: 'list', itemSel: null, itemSize: 'm', itemSort: { col: '', dir: 1 }, cardType: 'abilities', cardSlot: '', cardChk: '', cardKind: 'city', cardSide: 'front', cardDeck: '', cardMon: '', cardMLv: '', cardShow: 'unlocked', cardCls: '', cardLv: '', cardSearch: '', cardSize: 's', cardStk: true };   // itemView: 'list' | 'grid'
+const view = { flowFull: false, flowPos: null, scnView: 'table', logKind: 'all', logUser: 'all', logTab: 'all', logGroup: 'time', logMore: 0, flowShow: 'progress', flowLane: '', flowZoom: 'm', scnSel: null, scnStatus: '', scnSearch: '', scnSort: { col: '', dir: 1 }, itemSlot: '', itemSearch: '', itemGold: '', itemShow: 'unlocked', itemView: 'list', itemSel: null, itemSize: 'm', itemSort: { col: '', dir: 1 }, cardType: 'abilities', cardSlot: '', cardChk: '', cardKind: 'city', cardSide: 'front', cardDeck: '', cardMon: '', cardMLv: '', cardShow: 'unlocked', cardCls: '', cardLv: '', cardSearch: '', cardSize: 's', cardStk: true };   // itemView: 'list' | 'grid'
 
 // Level order of ability cards: 1, X (the level 1.1 cards), 2 ... 9, then M (mastery).
 const lvRank = lv => ({ X: 1.5, M: 99, a: 1.1, b: 1.2 }[lv] ?? Number(lv));   // a and b: the Jaws of the Lion level A and B cards
@@ -84,7 +84,7 @@ const ICON_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="curren
 const ITEM_SIZES = { s: 150, m: 188, l: 250 };      // minimum tile width in px for the item grid
 // Filter and view settings are kept in this browser (not the search texts: a stale search would hide rows after a reload).
 const VIEW_KEY = 'havenmap.campaign.view';
-const VIEW_SAVED = ['scnView', 'logKind', 'logUser', 'flowShow', 'flowLane', 'flowZoom', 'flowPos', 'scnStatus', 'scnSort', 'itemSlot', 'itemShow', 'itemView', 'itemSize', 'itemSort', 'cardType', 'cardSlot', 'cardKind', 'cardSide', 'cardDeck', 'cardMon', 'cardMLv', 'cardShow', 'cardCls', 'cardLv', 'cardSize', 'cardStk'];
+const VIEW_SAVED = ['scnView', 'logGroup', 'logKind', 'logUser', 'flowShow', 'flowLane', 'flowZoom', 'flowPos', 'scnStatus', 'scnSort', 'itemSlot', 'itemShow', 'itemView', 'itemSize', 'itemSort', 'cardType', 'cardSlot', 'cardKind', 'cardSide', 'cardDeck', 'cardMon', 'cardMLv', 'cardShow', 'cardCls', 'cardLv', 'cardSize', 'cardStk'];
 function saveView() {
   try { localStorage.setItem(VIEW_KEY, JSON.stringify(Object.fromEntries(VIEW_SAVED.map(k => [k, view[k]])))); } catch { /* ignore */ }
 }
@@ -101,6 +101,7 @@ function loadView() {
     if (typeof v.itemSlot === 'string') view.itemSlot = v.itemSlot;
     if (['all', 'unlocked', 'shop'].includes(v.itemShow)) view.itemShow = v.itemShow;
     if (v.itemView === 'list' || v.itemView === 'grid') view.itemView = v.itemView;
+    if (v.logGroup === 'time' || v.logGroup === 'tab') view.logGroup = v.logGroup;
     if (v.itemSize in ITEM_SIZES) view.itemSize = v.itemSize;
     if (['abilities', 'items', 'goals', 'events', 'am', 'mats', 'monsters', 'stats', 'pq'].includes(v.cardType)) view.cardType = v.cardType;
     if (typeof v.cardMon === 'string') view.cardMon = v.cardMon;
@@ -387,6 +388,7 @@ function overview(r) {
 }
 
 // --- History tab: the recorded edits, grouped by the page they were made on, newest first ----------------------------------
+const HISTORY_TIME_SHOWN = 50;                      // entries per step of the time table (Show more adds the next step)
 const HISTORY_SHOWN = 20;                           // entries listed per page
 const when = t => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 function historyPage(r) {
@@ -396,8 +398,12 @@ function historyPage(r) {
   const users = [...new Set(log.map(e => e.u).filter(Boolean))].sort((a, b) => a.localeCompare(b)), fu = users.includes(view.logUser) ? view.logUser : 'all';
   const tabsOf = LOG_TABS.filter(t => log.some(e => e.tab === t)), ft = tabsOf.includes(view.logTab) ? view.logTab : 'all';       // the page tabs that have entries
   const shown = log.filter(e => (ft === 'all' || e.tab === ft) && (f === 'all' || e.kind === f) && (fu === 'all' || e.u === fu));
-  const bar = `<div class="histbar filters"><label for="logtab">Tab</label><select id="logtab" data-logtab><option value="all">All</option>${tabsOf.map(t => `<option${t === ft ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><label for="logfilter">Show</label><select id="logfilter" data-logkind><option value="all">All</option>${kinds.map(k => `<option${k === f ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>${users.length ? `<label for="loguser">Player</label><select id="loguser" data-loguser><option value="all">All</option>${users.map(u => `<option value="${esc(u)}"${u === fu ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}<span class="hn">${shown.length} entries</span></div>`;
+  const bar = `<div class="histbar filters"><label for="logtab">Tab</label><select id="logtab" data-logtab><option value="all">All</option>${tabsOf.map(t => `<option${t === ft ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select><label for="logfilter">Show</label><select id="logfilter" data-logkind><option value="all">All</option>${kinds.map(k => `<option${k === f ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>${users.length ? `<label for="loguser">Player</label><select id="loguser" data-loguser><option value="all">All</option>${users.map(u => `<option value="${esc(u)}"${u === fu ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}<div class="imgmode viewmode" role="group" aria-label="History grouping">${[['time', 'By time'], ['tab', 'By tab']].map(([g, l]) => `<button type="button" data-loggroup="${g}" aria-pressed="${view.logGroup === g}">${l}</button>`).join('')}</div><span class="hn">${shown.length} entries</span></div>`;
   if (!shown.length) return `${bar}<div class="empty">No changes match.</div>`;
+  if (view.logGroup === 'time') {                   // one table, newest first, whatever page the edit was made on
+    const all = [...shown].reverse(), n = HISTORY_TIME_SHOWN * (1 + view.logMore), rows = all.slice(0, n).map(e => `<tr><td class="nowrap">${esc(when(e.t))}</td><td>${esc(e.tab)}</td><td>${esc(e.u)}</td><td>${esc(e.kind)}</td><td>${esc(e.d)}</td></tr>`);
+    return `${bar}<div class="histpage"><section class="card histcard">${dataTable('histtable', ['Time', 'Tab', 'User', 'Type', 'Change'], rows)}${all.length > n ? '<div class="histmore"><button type="button" class="btn" data-logmore>Show more</button></div>' : ''}</section></div>`;
+  }
   const groups = LOG_TABS.map(tabName => {
     const list = shown.filter(e => e.tab === tabName).reverse();
     if (!list.length) return '';
@@ -2064,6 +2070,9 @@ main.addEventListener('click', e => {
     render();
     return;
   }
+  const lg = e.target.closest('[data-loggroup]')?.dataset.loggroup;
+  if (lg) { view.logGroup = lg; view.logMore = 0; render(); return; }
+  if (e.target.closest('[data-logmore]')) { view.logMore++; render(); return; }
   const iv = e.target.closest('[data-itemview]')?.dataset.itemview;
   if (iv) {
     view.itemView = iv;
