@@ -116,7 +116,7 @@ function match(dots, slots) {
   }
   return { out, left };
 }
-const dotInfo = d => ({ w: d.w, g: d.g, m: d.m, l: d.l, ...(d.n ? { n: d.n } : {}), u: d.u ? 1 : 0 });
+const dotInfo = d => ({ w: d.w, g: d.g, m: d.w === 'target' ? 0 : d.m, l: d.l, ...(d.n ? { n: d.n } : {}), u: d.u ? 1 : 0 });
 
 const args = process.argv.slice(2);
 const classes = [...readFileSync(join(ROOT, 'scripts', 'games', 'gh2_classes.js'), 'utf8').matchAll(/"code":"([^"]+)"/g)].map(m => m[1]);
@@ -141,6 +141,7 @@ eachCard(codes, ({ id, name, card, json }) => {
       code: codeDots.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), todo: raw.map(d => d.i), recheck };
   }
   for (const [di, patch] of Object.entries(manual[id] || {})) if (out[di]) { Object.assign(out[di], patch, { u: 0 }); if (patch.w === 'none') out[di].x = 1; }
+  for (const d of out) if (d.w === 'target') d.m = 0;                              // +target never counts the multiple target doubler
   stats.dots += out.length;
   const bad = out.filter(d => d.u), unmatched = out.filter(d => d.w === null);
   if (left.length) report.push(`NO SLOT     ${name} / ${card.slug} (id ${id}): card code has ${left.length} dot(s) the picture does not (${left.map(d => d.shape + ' ' + d.w).join(', ')})`);
