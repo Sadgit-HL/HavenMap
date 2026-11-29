@@ -1186,7 +1186,7 @@ main .filters + .viewmode { margin:-6px 0 12px; }
 .spill.s2 { color:#8fcf96; border-color:rgba(108,174,117,.5); background:rgba(108,174,117,.12); }
 .spill.s3 { color:#e08a7a; border-color:rgba(201,96,79,.5); background:rgba(201,96,79,.1); }
 .itemwith .chip { border-radius:999px; padding:1px 4px 1px 9px; color:var(--text); }
-.itemwith .givesel { height:24px; padding:0 8px; border:1px dashed var(--line); border-radius:999px; background:transparent; color:var(--muted); font-size:12px; cursor:pointer; }
+.itemwith .givesel { display:inline-flex; align-items:center; justify-content:center; flex:none; width:24px; height:24px; padding:0; line-height:1; border:1px dashed var(--line); border-radius:999px; background:transparent; color:var(--muted); font-size:16px; cursor:pointer; }
 .itemwith .givesel:hover { border-color:var(--accent); color:var(--text); }
 @media (max-width: 640px) {
   .dtable th { position:static; }
@@ -1270,3 +1270,24 @@ html.phone .syncwho { display:none; }
 
 /* Roll mode (campaign/rollmode.js): buttons of the other mode are hidden */
 button[hidden] { display:none !important; }
+
+/* Item sheet (buy, give, sell; 2026-11-29): one row per character, the primary button is the action; the same on desktop and phone. */
+.itemsheet .isbody { display:flex; gap:12px; align-items:flex-start; }
+.itemsheet .isbody img { width:42%; max-width:180px; border-radius:8px; flex:none; }
+.itemsheet .isbody:has(.ispair) { flex-wrap:wrap; }
+.itemsheet .ispair { display:flex; gap:8px; width:100%; }
+.itemsheet .ispair img { width:calc(50% - 4px); max-width:180px; }
+.itemsheet .isfacts { flex:1; min-width:0; font-size:14px; }
+.itemsheet h4 { display:flex; align-items:center; gap:8px; margin:16px 0 8px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+.itemsheet .isrow { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(58,48,38,.75); }
+.itemsheet .isname { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.itemsheet .isgold { font-size:12px; color:var(--muted); white-space:nowrap; }
+.itemsheet .isbtn { height:32px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:#2d2519; color:var(--text); font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+.itemsheet .isbtn:hover:not(:disabled) { border-color:var(--accent); }
+.itemsheet .isbtn.primary { min-width:96px; border-color:var(--accent); }
+.itemsheet .isbtn:disabled { opacity:.5; cursor:default; border-color:var(--line); }
+.itemsheet .isfree { margin-left:auto; height:22px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-size:11px; letter-spacing:0; text-transform:none; cursor:pointer; }
+.itemsheet .isfree[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#1a140c; }
+.itemsheet .isedit { margin-top:16px; }
+
+.itemtile [data-itemsel] { cursor:pointer; }

@@ -30,7 +30,7 @@ export function turnView(res, { moves, attacks, stunned = false }) {
 export function viewStatus(kind, { attacks, targets = '', hex = '', stays = false, options = 1, sight = false } = {}) {
   if (kind === 'stunned') return 'Stunned: no action';
   if (kind === 'idle') return '';
-  if (kind === 'nofocus') return attacks ? (sight ? 'No LOS' : 'No target in reach') : 'No target to move towards';
+  if (kind === 'nofocus') return attacks ? (sight ? 'No LOS' : 'No focus') : 'No target to move towards';
   if (options > 1) return `${options} options: pick a hex`;
   if (kind === 'attack') return `Attack ${targets} from ${hex}`;
   const none = sight ? 'No LOS' : 'Out of range';

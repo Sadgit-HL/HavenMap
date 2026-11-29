@@ -279,7 +279,7 @@ function buildPost(obj, c, ctx = { T: uiState.turn, r: last }) {
     stunned: st.stunned, remove: st.stunned ? ['stun'] : [st.immobilized && 'immobilize', st.disarmed && 'disarm'].filter(Boolean),
     points: eff.move > 0 ? eff.move : null,
     towards: !c.attack && c.towards.length ? lab(c.towards[0]) : null,
-    noAttack: eff.attacks && !c.attack ? (r.res.sightBlocked ? 'no LOS' : r.res.focuses.length ? 'out of range' : 'no target in reach') : null,
+    noAttack: eff.attacks && !c.attack ? (r.res.sightBlocked ? 'no LOS' : r.res.focuses.length ? 'out of range' : 'no focus') : null,
     attack: attacking ? { damage: o?.damage ?? null, range: T.range, targets: T.all ? 6 : T.targets, effects: o?.effects ?? [] } : null,
     targets: attacking ? c.groups.map(g => g.map(t => names.get(t) ?? t)) : [], focus: c.focus.map(k => names.get(k) ?? k), disadvantage,
     extras: o?.extras ?? [], order: o?.order ?? null, statFx: o?.statFx ?? [], chars: info?.chars ?? 4,

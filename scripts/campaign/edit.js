@@ -5,9 +5,12 @@ import { SCENARIOS, STICKERS } from '../games/gh2_scenarios.js';
 import { ITEMS } from './itemList.js';
 import { CLASSES } from '../games/gh2_classes.js';
 import { ALL_CLASSES } from './classList.js';
+import { prosperityLevel } from './record.js';
 import { SCN_STATE, availableSet, CARD_ZONES, zoneOf, handList, cardLevel, ownedCards, pendingPicks, handLimit, normalDifficulty, classByName, SLOT_ORDER, itemFits, itemsInUse, ownsItem, handGrid } from './record.js';
 import { CARDS } from '../games/gh2_cards.js';
-import { ITEM_COSTS } from '../games/gh2_item_costs.js';
+import { ITEM_COSTS } from './itemList.js';
+import { PROSPERITY_ITEMS } from '../games/gh2_prosperity.js';
+import { FH_CROSSOVER_PROSPERITY } from '../games/fh_crossover_items.js';
 import { SPECIAL_TRAITS } from './traits.js';
 import { tokenDefs, markerTokens, MARK_STICKERS } from './classTokens.js';
 import { perkList, amdAct, amOwner, drawState, cleanAmd } from './amdDeck.js';
@@ -52,7 +55,18 @@ export function setReputation(r, faction, value) {
 
 export function setProsperity(r, value) {
   const n = toInt(value);
-  return n === null ? r : edit(r, x => { x.pros = clamp(n, 0, 90); });
+  return n === null ? r : edit(r, x => {
+    const was = prosperityLevel(r.pros), now = prosperityLevel(clamp(n, 0, 90));
+    x.pros = clamp(n, 0, 90);
+    // A level reached unlocks its items (GH2E and Frosthaven crossover); a level given up locks them again (also those unlocked by hand).
+    for (let lv = Math.min(was, now) + 1; lv <= Math.max(was, now); lv++) {
+      for (const id of [...(PROSPERITY_ITEMS[lv] || []), ...(FH_CROSSOVER_PROSPERITY[lv] || [])]) {
+        const has = x.items.unl.includes(id);
+        if (now > was && !has) x.items.unl.push(id);
+        if (now < was && has) { x.items.unl = x.items.unl.filter(v => v !== id); delete x.items.taken[String(id)]; }
+      }
+    }
+  });
 }
 
 export function setImbuement(r, value) {

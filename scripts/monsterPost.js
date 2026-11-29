@@ -74,7 +74,7 @@ function subText(s, ctx) {
 //   remove   the conditions that end with this turn ('stun', 'immobilize', 'disarm'), written at the end: remove [icons]     stunned  the monster does nothing: the text is only that it removes the stun
 //   from, to hex labels ('E5')         points   the move value of the card, written after the move icon (move 3 E5 to F4), or null for none
 //   towards  label of the hex it moves towards when it cannot attack this turn, or null
-//   noAttack null, or why there is no attack this turn ('out of range', 'no LOS', 'no target in reach')
+//   noAttack null, or why there is no attack this turn ('out of range', 'no LOS', 'no focus')
 //   attack   null without an attack, or { damage, range, targets: number, effects: [{ t, v }] }
 //   targets  [[names]]: the groups of targets that tie (one group is the usual case)    focus  names of the focus, marked when there are several targets
 //   extras   the other actions of the card (shield, retaliate, heal ...), statFx the stat card's extras, chars the number of characters

@@ -83,8 +83,8 @@ export const tests = {
   'monster turn multi: no focus, the turn says where it stays and why there is no attack'() {
     const o = hound(), steps = panelSteps(o.steps, T), r = run(field([M(3, 5)]), { col: 3, row: 5 }, steps);
     const items = postItems({ plan: o.plan, steps, stages: r.stages, names, label, here: { col: 3, row: 5 } });
-    assert.deepEqual(items.map(i => i.noAttack ?? i.t), ['no target in reach', 'move', 'no target in reach']);
-    assert.equal(stepsPost({ name: 'Hound', items, icons: false }), '[b]Hound[/b]: no attack: no target in reach, stays at C5, no attack: no target in reach');
+    assert.deepEqual(items.map(i => i.noAttack ?? i.t), ['no focus', 'move', 'no focus']);
+    assert.equal(stepsPost({ name: 'Hound', items, icons: false }), '[b]Hound[/b]: no attack: no focus, stays at C5, no attack: no focus');
   },
   'monster turn multi: status of each stage'() {
     const o = hound(), steps = panelSteps(o.steps, T), hs = field([M(3, 5), C(5, 5)]), r = run(hs, { col: 3, row: 5 }, steps);

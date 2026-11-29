@@ -144,3 +144,4 @@ Dated, newest first within each group. "Owner" marks decisions the owner made. C
 - Co-author line on commits: unresolved. Earlier repo rule (2026-11-07) added a `Co-Authored-By` line; the global `~/.claude/CLAUDE.md` says never add the assistant as co-author. Until the owner decides, follow the global CLAUDE.md (no line). Commits from 2026-11-10 (`01a5263` onward) have no line.
 - Destructive or high blast-radius actions need confirmation (global CLAUDE.md). Reorganising docs was done by moving files into `docs/archive/`, not by deleting them.
 - Never hand-edit generated files or changelogs. Fix the generator.
+- 2026-11-29: Only the 78 Frosthaven crossover items are imported, not all of Frosthaven. Ids are `FH<number>` because Frosthaven 151 to 170 clash with GH2E item numbers. They unlock at GH2 prosperity 3, 5, 7 or 9 and cost the printed gold price (the Secretariat `cost` field; owner said "GH2 prices", confirm if GH2 adjusts them). Owner.

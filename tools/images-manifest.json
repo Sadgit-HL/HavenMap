@@ -45168,6 +45168,990 @@
     1050
    ],
    "source": "https://gloomhaven.smigiel.us/card-image/a13927-7a15a569-6667-446f-841e-d839140360ca/8179/9093.image.webp"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH158.webp",
+   "dst": "items/fh/FH158.webp",
+   "status": "ok",
+   "bytes": 16314,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/156-159/fh-158-deep-earth-brooch.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH159.webp",
+   "dst": "items/fh/FH159.webp",
+   "status": "ok",
+   "bytes": 16866,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/156-159/fh-159-glorious-bracelet.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH170.webp",
+   "dst": "items/fh/FH170.webp",
+   "status": "ok",
+   "bytes": 14420,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-170-eye-of-truth.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH171.webp",
+   "dst": "items/fh/FH171.webp",
+   "status": "ok",
+   "bytes": 15098,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-171-rejuvenating-charm.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH172.webp",
+   "dst": "items/fh/FH172.webp",
+   "status": "ok",
+   "bytes": 15120,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-172-cap-of-premonition.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH173.webp",
+   "dst": "items/fh/FH173.webp",
+   "status": "ok",
+   "bytes": 14364,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-173-multi-colored-cloak.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH179.webp",
+   "dst": "items/fh/FH179.webp",
+   "status": "ok",
+   "bytes": 14248,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-179-burst-boots.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH183.webp",
+   "dst": "items/fh/FH183.webp",
+   "status": "ok",
+   "bytes": 15950,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-183-decanter-of-mists.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH185.webp",
+   "dst": "items/fh/FH185.webp",
+   "status": "ok",
+   "bytes": 15150,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-185-mirrored-knife.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH186.webp",
+   "dst": "items/fh/FH186.webp",
+   "status": "ok",
+   "bytes": 15260,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-186-wild-growth-seeds.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH190.webp",
+   "dst": "items/fh/FH190.webp",
+   "status": "ok",
+   "bytes": 15578,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-190-white-card.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH195.webp",
+   "dst": "items/fh/FH195.webp",
+   "status": "ok",
+   "bytes": 14436,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-195-tri-corner-hat.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH210.webp",
+   "dst": "items/fh/FH210.webp",
+   "status": "ok",
+   "bytes": 15140,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-210-tanjo.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH211.webp",
+   "dst": "items/fh/FH211.webp",
+   "status": "ok",
+   "bytes": 16098,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-211-boom-barrel.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH223.webp",
+   "dst": "items/fh/FH223.webp",
+   "status": "ok",
+   "bytes": 15542,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-223-lightning-rod.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH228.webp",
+   "dst": "items/fh/FH228.webp",
+   "status": "ok",
+   "bytes": 13722,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-228-extendable-pole.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH233.webp",
+   "dst": "items/fh/FH233.webp",
+   "status": "ok",
+   "bytes": 14768,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-233-dead-raven.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH235.webp",
+   "dst": "items/fh/FH235.webp",
+   "status": "ok",
+   "bytes": 13250,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-235-small-rat.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH240.webp",
+   "dst": "items/fh/FH240.webp",
+   "status": "ok",
+   "bytes": 14124,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-240-demons-gem.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH243.webp",
+   "dst": "items/fh/FH243.webp",
+   "status": "ok",
+   "bytes": 15352,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-243-cursed-rock.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH167.webp",
+   "dst": "items/fh/FH167.webp",
+   "status": "ok",
+   "bytes": 15516,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/164-167/fh-167-attractive-bracelet.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH169.webp",
+   "dst": "items/fh/FH169.webp",
+   "status": "ok",
+   "bytes": 15874,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-169-fateful-charm.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH174.webp",
+   "dst": "items/fh/FH174.webp",
+   "status": "ok",
+   "bytes": 15192,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-174-magnetic-cape.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH175.webp",
+   "dst": "items/fh/FH175.webp",
+   "status": "ok",
+   "bytes": 15970,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-175-mirrored-armor.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH177.webp",
+   "dst": "items/fh/FH177.webp",
+   "status": "ok",
+   "bytes": 15628,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-177-boots-of-transference.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH178.webp",
+   "dst": "items/fh/FH178.webp",
+   "status": "ok",
+   "bytes": 15458,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-178-tranquil-shoes.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH180.webp",
+   "dst": "items/fh/FH180.webp",
+   "status": "ok",
+   "bytes": 14960,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-180-boots-of-greed.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH182.webp",
+   "dst": "items/fh/FH182.webp",
+   "status": "ok",
+   "bytes": 14990,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-182-wing-clippers.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH187.webp",
+   "dst": "items/fh/FH187.webp",
+   "status": "ok",
+   "bytes": 14308,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-187-dangerous-gear.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH191.webp",
+   "dst": "items/fh/FH191.webp",
+   "status": "ok",
+   "bytes": 15784,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-191-corrupted-scroll.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH192.webp",
+   "dst": "items/fh/FH192.webp",
+   "status": "ok",
+   "bytes": 16510,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-192-enticing-bell.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH193.webp",
+   "dst": "items/fh/FH193.webp",
+   "status": "ok",
+   "bytes": 15326,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-193-mind-thieving-helmet.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH197.webp",
+   "dst": "items/fh/FH197.webp",
+   "status": "ok",
+   "bytes": 15748,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-197-aesther-diadem.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH198.webp",
+   "dst": "items/fh/FH198.webp",
+   "status": "ok",
+   "bytes": 13858,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-198-hunters-necklace.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH201.webp",
+   "dst": "items/fh/FH201.webp",
+   "status": "ok",
+   "bytes": 15578,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-201-wave-blade.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH204.webp",
+   "dst": "items/fh/FH204.webp",
+   "status": "ok",
+   "bytes": 15272,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-204-severed-claw.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH205.webp",
+   "dst": "items/fh/FH205.webp",
+   "status": "ok",
+   "bytes": 12964,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-205-harpoon.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH206.webp",
+   "dst": "items/fh/FH206.webp",
+   "status": "ok",
+   "bytes": 15986,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-206-giant-sword.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH208.webp",
+   "dst": "items/fh/FH208.webp",
+   "status": "ok",
+   "bytes": 14694,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-208-titan-nail.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH214.webp",
+   "dst": "items/fh/FH214.webp",
+   "status": "ok",
+   "bytes": 14544,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-214-cup-of-ventillion.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH221.webp",
+   "dst": "items/fh/FH221.webp",
+   "status": "ok",
+   "bytes": 13434,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-221-ice-shiv.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH227.webp",
+   "dst": "items/fh/FH227.webp",
+   "status": "ok",
+   "bytes": 17398,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-227-data-drive.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH229.webp",
+   "dst": "items/fh/FH229.webp",
+   "status": "ok",
+   "bytes": 13764,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-229-exquisite-map.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH238.webp",
+   "dst": "items/fh/FH238.webp",
+   "status": "ok",
+   "bytes": 14812,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-238-cracked-idol.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH239.webp",
+   "dst": "items/fh/FH239.webp",
+   "status": "ok",
+   "bytes": 14572,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-239-eye-of-the-storm.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH162.webp",
+   "dst": "items/fh/FH162.webp",
+   "status": "ok",
+   "bytes": 16070,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/160-163/fh-162-howling-ice-brooch.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH163.webp",
+   "dst": "items/fh/FH163.webp",
+   "status": "ok",
+   "bytes": 15398,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/160-163/fh-163-stunning-bracelet.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH181.webp",
+   "dst": "items/fh/FH181.webp",
+   "status": "ok",
+   "bytes": 16430,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-181-translocation-rod.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH184.webp",
+   "dst": "items/fh/FH184.webp",
+   "status": "ok",
+   "bytes": 14094,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-184-flashing-axe.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH188.webp",
+   "dst": "items/fh/FH188.webp",
+   "status": "ok",
+   "bytes": 14910,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-188-freezing-crystal.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH194.webp",
+   "dst": "items/fh/FH194.webp",
+   "status": "ok",
+   "bytes": 15318,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-194-temporal-amulet.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH199.webp",
+   "dst": "items/fh/FH199.webp",
+   "status": "ok",
+   "bytes": 16886,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-199-opulent-shoes.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH202.webp",
+   "dst": "items/fh/FH202.webp",
+   "status": "ok",
+   "bytes": 15714,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-202-giant-piranha-pig-spine.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH203.webp",
+   "dst": "items/fh/FH203.webp",
+   "status": "ok",
+   "bytes": 13890,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-203-scepter-of-control.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH207.webp",
+   "dst": "items/fh/FH207.webp",
+   "status": "ok",
+   "bytes": 14166,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-207-fishhook.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH209.webp",
+   "dst": "items/fh/FH209.webp",
+   "status": "ok",
+   "bytes": 16266,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-209-sword-of-mastery.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH212.webp",
+   "dst": "items/fh/FH212.webp",
+   "status": "ok",
+   "bytes": 16182,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-212-elemental-stone.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH215.webp",
+   "dst": "items/fh/FH215.webp",
+   "status": "ok",
+   "bytes": 15016,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-215-befuddling-mug.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH217.webp",
+   "dst": "items/fh/FH217.webp",
+   "status": "ok",
+   "bytes": 16812,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-217-tome-of-time.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH218.webp",
+   "dst": "items/fh/FH218.webp",
+   "status": "ok",
+   "bytes": 15504,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-218-tome-of-life.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH222.webp",
+   "dst": "items/fh/FH222.webp",
+   "status": "ok",
+   "bytes": 14968,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-222-black-box.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH224.webp",
+   "dst": "items/fh/FH224.webp",
+   "status": "ok",
+   "bytes": 16850,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-224-armor-of-empathy.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH224b.webp",
+   "dst": "items/fh/FH224b.webp",
+   "status": "ok",
+   "bytes": 15786,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-224-armor-of-empathy-back.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH226.webp",
+   "dst": "items/fh/FH226.webp",
+   "status": "ok",
+   "bytes": 16142,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-226-unfettered-arm.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH234.webp",
+   "dst": "items/fh/FH234.webp",
+   "status": "ok",
+   "bytes": 13982,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-234-ooze-vial.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH151.webp",
+   "dst": "items/fh/FH151.webp",
+   "status": "ok",
+   "bytes": 14914,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/147-155/fh-151-serene-sandals.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH166.webp",
+   "dst": "items/fh/FH166.webp",
+   "status": "ok",
+   "bytes": 15802,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/164-167/fh-166-blazing-sun-brooch.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH168.webp",
+   "dst": "items/fh/FH168.webp",
+   "status": "ok",
+   "bytes": 15736,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-168-circlet-of-eyes.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH189.webp",
+   "dst": "items/fh/FH189.webp",
+   "status": "ok",
+   "bytes": 14216,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/168-192/fh-189-ring-of-the-night.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH200.webp",
+   "dst": "items/fh/FH200.webp",
+   "status": "ok",
+   "bytes": 15020,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-200-eventide-scepter.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH200b.webp",
+   "dst": "items/fh/FH200b.webp",
+   "status": "ok",
+   "bytes": 14042,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-200-eventide-scepter-back.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH213.webp",
+   "dst": "items/fh/FH213.webp",
+   "status": "ok",
+   "bytes": 15598,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-213-key-of-seasons.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH213b.webp",
+   "dst": "items/fh/FH213b.webp",
+   "status": "ok",
+   "bytes": 15200,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-213-key-of-seasons-back.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH216.webp",
+   "dst": "items/fh/FH216.webp",
+   "status": "ok",
+   "bytes": 17074,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-216-tome-of-elements.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH219.webp",
+   "dst": "items/fh/FH219.webp",
+   "status": "ok",
+   "bytes": 17956,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-219-tome-of-conflict.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH220.webp",
+   "dst": "items/fh/FH220.webp",
+   "status": "ok",
+   "bytes": 13670,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-220-belaras-quill.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH225.webp",
+   "dst": "items/fh/FH225.webp",
+   "status": "ok",
+   "bytes": 14996,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-225-algox-carving.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH225b.webp",
+   "dst": "items/fh/FH225b.webp",
+   "status": "ok",
+   "bytes": 14620,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-225-algox-carving-back.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH236.webp",
+   "dst": "items/fh/FH236.webp",
+   "status": "ok",
+   "bytes": 14878,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-236-cracked-mirror.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH237.webp",
+   "dst": "items/fh/FH237.webp",
+   "status": "ok",
+   "bytes": 16918,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-237-mesmerizing-seashell.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH242.webp",
+   "dst": "items/fh/FH242.webp",
+   "status": "ok",
+   "bytes": 14236,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-242-lucky-dice.png"
+  },
+  {
+   "group": "items fh crossover",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/items/fh/FH244.webp",
+   "dst": "items/fh/FH244.webp",
+   "status": "ok",
+   "bytes": 14774,
+   "size": [
+    196,
+    300
+   ],
+   "from": "any2cards/worldhaven images/items/frosthaven/193-247/fh-244-ember-energy-source.png"
   }
  ],
  "missing": []

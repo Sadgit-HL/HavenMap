@@ -80,7 +80,7 @@ export function postItems({ plan, steps, stages, names, label, here = null, atta
     if (!at) {
       const step = steps.find(s => s.src === Number(p.slice(1)));
       if (!step) continue;                                                            // a step the panel left out (No attack)
-      if (!stages.length && here) items.push(step.t === 'move' ? { t: 'move', from: label(here), to: label(here), points: null } : { t: 'attack', attack: null, targets: [], noAttack: attacks ? 'no target in reach' : null });   // no focus: it stays
+      if (!stages.length && here) items.push(step.t === 'move' ? { t: 'move', from: label(here), to: label(here), points: null } : { t: 'attack', attack: null, targets: [], noAttack: attacks ? 'no focus' : null });   // no focus: it stays
       continue;
     }
     const { st, step } = at, c = stageChoice(st);
@@ -96,7 +96,7 @@ export function postItems({ plan, steps, stages, names, label, here = null, atta
       targets: attacking ? c.groups.map(g => g.map(name)) : [],
       focus: c.focus.map(name),
       disadvantage: !attacking ? [] : muddled ? true : step.range > 0 ? c.groups.flat().filter(adjacentTo).map(name) : [],
-      noAttack: attacks && !c.attack ? (st.res.sightBlocked ? 'no LOS' : st.res.focuses.length ? 'out of range' : 'no target in reach') : null,
+      noAttack: attacks && !c.attack ? (st.res.sightBlocked ? 'no LOS' : st.res.focuses.length ? 'out of range' : 'no focus') : null,
     });
   }
   return items;

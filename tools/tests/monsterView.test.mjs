@@ -52,7 +52,7 @@ export const tests = {
   'monster view: no character to go for'() {
     const none = view([], { move: 3 });
     assert.equal(none.v.kind, 'nofocus');
-    assert.equal(viewStatus('nofocus', { attacks: true }), 'No target in reach');
+    assert.equal(viewStatus('nofocus', { attacks: true }), 'No focus');
     assert.equal(viewStatus('nofocus', { attacks: false }), 'No target to move towards');
     assert.deepEqual([none.v.showFocus, none.v.showDest, none.v.showEnd], [false, false, false]);
   },
@@ -85,7 +85,7 @@ export const tests = {
     assert.equal(viewStatus('approach', { attacks: true, hex: 'E5', sight: true }), 'No LOS, to E5');
     assert.equal(viewStatus('approach', { attacks: true, hex: 'C5', stays: true, sight: true }), 'No LOS');
     assert.equal(viewStatus('nofocus', { attacks: true, sight: true }), 'No LOS');
-    assert.equal(viewStatus('nofocus', { attacks: true }), 'No target in reach');
+    assert.equal(viewStatus('nofocus', { attacks: true }), 'No focus');
     assert.equal(viewStatus('out', { attacks: true }), 'Out of range');
     assert.equal(viewStatus('nofocus', { attacks: false, sight: true }), 'No target to move towards', 'a card without an attack never talks about sight');
   },

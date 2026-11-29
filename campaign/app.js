@@ -3,8 +3,7 @@ import { imageFile } from '../scripts/images.js';
 // record); every change is saved to the browser at once and can be undone. Session start/commit, voting and the
 // server come later (docs/campaign-schema.md section 10).
 import { CARDS } from '../scripts/games/gh2_cards.js';
-import { ITEMS } from '../scripts/campaign/itemList.js';
-import { ITEM_COSTS } from '../scripts/games/gh2_item_costs.js';
+import { ITEMS, ITEM_COSTS, FH_CROSSOVER_PROSPERITY } from '../scripts/campaign/itemList.js';
 import { TREASURES } from '../scripts/games/gh2_treasures.js';
 import { SCENARIOS, STICKERS } from '../scripts/games/gh2_scenarios.js';
 import { BATTLE_GOALS } from '../scripts/games/battle_goals.js';
@@ -924,8 +923,9 @@ function portraitStyle(c, size) {
   const url = matImageUrl(c.cls, 'front');
   const f = PORTRAIT_FOCUS[matSlugOf(c.cls)];
   if (!f) return `background-image:url(${url});background-size:cover;background-position:center`;
-  const bw = size / f.w;
-  return `background-image:url(${url});background-size:${bw}px auto;background-position:${-f.u * bw}px ${-f.t * bw}px`;
+  // Sizes follow --s (the portrait's box size, set in CSS; size is the fallback), so a CSS resize keeps the crop.
+  const s = `var(--s,${size}px)`, k = 1 / f.w;
+  return `background-image:url(${url});background-size:calc(${s} * ${k}) auto;background-position:calc(${s} * ${-f.u * k}) calc(${s} * ${-f.t * k})`;
 }
 // What the playmat remembers while the page is open: the open modal, the mat side, the history filter. Saved BGG codes of the user are kept
 // in this browser (not in the campaign record).
@@ -1034,19 +1034,20 @@ function items(r) {
   // who owns an item (a chip per owner; x takes the copy back to the shop) and the menu that gives a copy to a character
   const ownerChips = i => r.chars.filter(c => ownsItem(c, i.id)).map(c => `<span class="chip">${esc(c.name)}<button type="button" class="chx" data-returnitem="${esc(c.id)}|${esc(i.id)}" aria-label="Take ${esc(pretty(i.slug))} back from ${esc(c.name)}" title="Back to the shop">&times;</button></span>`).join('');
   const giveMenu = i => (r.items.unl.includes(i.id) && shopCopies(r, i) > 0 && r.chars.some(c => !ownsItem(c, i.id))
-    ? (cost => `<select class="givesel" data-giveitem="${esc(i.id)}" aria-label="${cost === null ? 'Give' : 'Buy'} ${esc(pretty(i.slug))} ${cost === null ? 'to' : 'for'} a character"><option value="">${cost === null ? 'Give to...' : 'Buy for...'}</option>${r.chars.filter(c => !ownsItem(c, i.id)).map(c => `<option value="${esc(c.id)}"${cost !== null && (c.gold || 0) < cost ? ' disabled' : ''}>${esc(c.name)}${cost === null ? '' : ` (${c.gold || 0} gold)`}</option>`).join('')}</select>${cost === null ? '' : `<select class="givesel" data-giveitem="${esc(i.id)}" data-free="1" aria-label="Give ${esc(pretty(i.slug))} to a character for free"><option value="">Give free...</option>${r.chars.filter(c => !ownsItem(c, i.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>`}`)(ed.itemCost(i.id)) : '');
+    ? `<button type="button" class="givesel" data-itemsel="${esc(i.id)}" title="${ed.itemCost(i.id) === null ? 'Give' : 'Buy or give'} ${esc(pretty(i.slug))}" aria-label="${ed.itemCost(i.id) === null ? 'Give' : 'Buy or give'} ${esc(pretty(i.slug))}">+</button>` : '');
   if (view.itemView === 'grid') {
     // Pictures of the filtered items. Locked items have no picture (a placeholder, with the number in edit mode) and are dimmed; the badge shows copies in the shop / total.
     return filters + viewToggle + (rows.length ? `<div class="itemgrid itemcards" style="--tile-min:${ITEM_SIZES[view.itemSize]}px">${rows.map(i => {
       const unl = r.items.unl.includes(i.id);
       const secret = !unl && !editing;              // players must not see locked items: no picture, no name
       const name = unl ? pretty(i.slug) : 'Locked item', url = unl ? itemImageUrl(i) : null;   // no picture and no name for a locked item, in edit mode too
-      const pic = url ? `<img class="cardpic" src="${esc(url)}" alt="${esc(name)}" loading="lazy" draggable="false">` : `<div class="noimg secretpic">${unl ? esc(name) : editing ? `#${esc(i.id)}` : '?'}</div>`;
+      const sel = unl || editing ? ` data-itemsel="${esc(i.id)}"` : '';          // a click on the picture opens the item sheet
+      const pic = url ? `<img class="cardpic"${sel} src="${esc(url)}" alt="${esc(name)}" loading="lazy" draggable="false">` : `<div class="noimg secretpic"${sel}>${unl ? esc(name) : editing ? `#${esc(i.id)}` : '?'}</div>`;
       const w = holders(i.id);
       const tog = editing ? `<button type="button" class="chip" data-act="itemToggle" data-id="${esc(i.id)}" title="${unl ? 'Lock this item' : 'Unlock this item'}">${unl ? 'Lock' : 'Unlock'}</button>` : '';
       return `<figure class="itemtile${unl ? '' : ' locked'}"${url ? ` data-img="${esc(url)}" data-imgw="300"${backAttr(i)}` : ''} title="${unl ? esc(`${i.id} ${name}`) : esc(String(i.id))}">${pic}
         <figcaption><span class="cname">${esc(name)}</span>${tog || `<span class="badge">${unl ? `${esc(shopCopies(r, i))}/${esc(i.n)}` : 'locked'}</span>`}</figcaption>${!secret && unl ? `<div class="itemwith">${ownerChips(i)}${giveMenu(i)}</div>` : ''}</figure>`;
-    }).join('')}</div>` : none);
+    }).join('')}</div>` : none) + itemSheet(r, ownerChips);
   }
   // Sortable columns: click a header to sort ascending, again for descending, a third time for the default order.
   // A locked item sorts by what the viewer sees ("Locked item"), so sorting cannot reveal its identity.
@@ -1076,7 +1077,7 @@ function items(r) {
     const pic = (unl || editing) && itemImageUrl(i);   // locked items stay hidden for players
     return `<tr class="${unl ? '' : 's0'}"${pic ? ` data-img="${esc(pic)}"${backAttr(i)}` : ''}><td>${esc(i.id)}</td><td>${unl ? esc(pretty(i.slug)) : 'Locked item'}</td><td>${esc(i.slot ?? '')}</td><td>${esc(i.kind === 'qm' ? 'QM' : i.cls ? `${i.kind}, ${i.cls}` : i.kind)}</td><td>${unl ? esc(ITEM_COSTS[i.id] ?? '') : ''}</td>
       <td>${unlCell}</td><td>${esc(i.n)}</td><td>${usedCell}</td><td>${unl ? esc(shopCopies(r, i)) : ''}</td><td>${unl ? `<span class="itemwith">${ownerChips(i)}${giveMenu(i)}</span>` : ''}</td></tr>`;
-  }));
+  })) + itemSheet(r, ownerChips);
 }
 
 // Phone: the items as rows (number, name, slot and copies in the shop, who has it); a tap opens the item sheet. A locked item has no
@@ -1098,11 +1099,15 @@ function itemSheet(r, ownerChips) {
   if (!unl && !editing) return '';
   const url = itemImageUrl(i), back = itemBackUrl(i), name = unl ? pretty(i.slug) : 'Locked item';
   const takers = unl && shopCopies(r, i) > 0 ? r.chars.filter(c => !ownsItem(c, i.id)) : [];
+  const owners = r.chars.filter(c => ownsItem(c, i.id)), cost = ed.itemCost(i.id), sell = ed.sellPrice(i.id), free = cost === null || !!view.itemFree;
   return `<div class="modal" id="itemSheet" role="dialog" aria-modal="true" aria-labelledby="itemSheetTitle"><div class="modalbox itemsheet">
     <button type="button" class="modalx" data-itemclose aria-label="Close">&times;</button><h3 id="itemSheetTitle">${esc(name)}</h3>
     <div class="isbody">${url && back ? `<div class="ispair"><img src="${esc(url)}" alt="" draggable="false"><img src="${esc(back)}" alt="" draggable="false"></div>` : url ? `<img src="${esc(url)}" alt="" draggable="false">` : ''}<div class="isfacts">${kv('Number', esc(i.id))}${kv('Slot', esc(i.slot ?? ''))}${kv('Type', esc(i.kind === 'qm' ? 'QM' : i.cls ? `${i.kind}, ${i.cls}` : i.kind ?? ''))}${kv('Copies', esc(i.n))}${unl ? kv('In use', esc(itemsInUse(r, i))) + kv('In the shop', esc(shopCopies(r, i))) : ''}</div></div>
-    ${unl ? `<h4>With</h4><div class="itemwith">${ownerChips(i) || '<span class="hint">Nobody</span>'}</div>` : ''}
-    ${takers.length ? (cost => `<h4>${cost === null ? 'Give to' : 'Buy for'}</h4><div class="isgive">${takers.map(c => `<button type="button" data-giveto="${esc(c.id)}|${esc(i.id)}"${cost !== null && (c.gold || 0) < cost ? ' disabled' : ''}>${esc(c.name)}${cost === null ? '' : ` (${c.gold || 0} gold)`}</button>`).join('')}</div>`)(ed.itemCost(i.id)) : ''}
+    ${unl ? `<h4>With</h4>${owners.length ? `<div class="isowners">${owners.map(c => `<div class="isrow"><span class="isname">${esc(c.name)}</span>${sell === null ? '' : `<button type="button" class="isbtn" data-sellitem="${esc(c.id)}|${esc(i.id)}" title="Back to the shop for ${sell} gold">Sell ${sell}</button>`}<button type="button" class="isbtn" data-returnitem="${esc(c.id)}|${esc(i.id)}" title="Back to the shop, no gold">Return</button></div>`).join('')}</div>` : '<span class="hint">Nobody</span>'}` : ''}
+    ${takers.length ? `<h4>${cost === null ? 'Give to' : 'Buy for'}${cost === null ? '' : `<button type="button" class="isfree" data-itemfree aria-pressed="${!!view.itemFree}" title="Hand the item out without taking gold">Free</button>`}</h4><div class="isacq">${takers.map(c => {
+      const gold = c.gold || 0, short = free ? 0 : cost - gold;
+      return `<div class="isrow"><span class="isname">${esc(c.name)}</span><span class="isgold">${free || short > 0 ? `${gold} gold` : `${gold} &rarr; ${gold - cost}`}</span><button type="button" class="isbtn primary" data-giveto="${esc(c.id)}|${esc(i.id)}" data-free="${free ? 1 : 0}"${short > 0 ? ' disabled' : ''}>${free ? 'Give' : short > 0 ? `Needs ${short} more` : `Buy ${cost}`}</button></div>`;
+    }).join('')}</div>` : ''}
     ${editing ? `<div class="isedit"><button type="button" class="btn" data-act="itemToggle" data-id="${esc(i.id)}">${unl ? 'Lock this item' : 'Unlock this item'}</button></div>` : ''}
   </div></div>`;
 }
@@ -1560,7 +1565,7 @@ function renderProsModal() {
     const items = itemRanges(ids).map(g => {
       const got = g.filter(id => unl.has(id)).length, label = g.length > 1 ? `Items #${g[0]}–${g[g.length - 1]}` : `Item #${g[0]}`;
       return `<span class="chip ${got === g.length ? 'ok' : 'dim'}" title="${got} of ${g.length} unlocked in the Items tab">${got === g.length ? '&check; ' : ''}${label}</span>`;
-    }).join('');
+    }).join('') + (xids => (xids.length ? `<span class="chip ${xids.every(id => unl.has(id)) ? 'ok' : 'dim'}" title="${xids.filter(id => unl.has(id)).length} of ${xids.length} Frosthaven crossover items unlocked in the Items tab">${xids.every(id => unl.has(id)) ? '&check; ' : ''}+${xids.length} FH items</span>` : ''))(FH_CROSSOVER_PROSPERITY[lv] || []);
     const state = lvNow === lv ? ' current' : reached ? ' reached' : '';
     return `<section class="ptlevel${state}"><div class="pthead"><b>Level ${lv}</b>${lvNow === lv ? '<span class="badge">current</span>' : ''}<span class="chips ptitems">${items}</span></div>
       <div class="ptboxes">${boxes.join('')}${secs}</div></section>`;
@@ -2026,8 +2031,11 @@ main.addEventListener('click', e => {
   const isel = e.target.closest('[data-itemsel]')?.dataset.itemsel;
   if (isel != null) { view.itemSel = isel; render(); return; }
   if (e.target.closest('[data-itemclose]') || e.target.id === 'itemSheet') { view.itemSel = null; render(); return; }
-  const gt = e.target.closest('[data-giveto]')?.dataset.giveto;
-  if (gt) { const [cid, id] = gt.split('|'); commit(ed.itemCost(id) === null ? ed.giveItem(record, cid, id) : ed.buyItem(record, cid, id)); return; }
+  const gb = e.target.closest('[data-giveto]');
+  if (gb) { const [cid, id] = gb.dataset.giveto.split('|'); commit(gb.dataset.free === '1' || ed.itemCost(id) === null ? ed.giveItem(record, cid, id) : ed.buyItem(record, cid, id)); return; }
+  const sb = e.target.closest('[data-sellitem]')?.dataset.sellitem;
+  if (sb) { const [cid, id] = sb.split('|'); commit(ed.sellItem(record, cid, id)); return; }
+  if (e.target.closest('[data-itemfree]')) { view.itemFree = !view.itemFree; render(); return; }
   if (e.target.closest('[data-scndraw]')) { drawScenario(); return; }
   if (e.target.closest('[data-itemdraw]')) { drawItem(); return; }
   const scnRollBtn = e.target.closest('[data-scnroll]');
@@ -3530,11 +3538,7 @@ document.addEventListener('keydown', e => {
 // A button clicked with the mouse gives up its focus, so Space keeps switching the hand and the modifiers instead of pressing that button again.
 main.addEventListener('click', e => { if (e.detail > 0) e.target.closest?.('.pm button')?.blur(); }, true);
 
-// Items tab: give a copy of an item to a character (it joins the owned items), or take it back to the shop.
-main.addEventListener('change', e => {
-  const g = e.target.closest?.('[data-giveitem]');
-  if (g && g.value) commit(g.dataset.free || ed.itemCost(g.dataset.giveitem) === null ? ed.giveItem(record, g.value, g.dataset.giveitem) : ed.buyItem(record, g.value, g.dataset.giveitem));
-});
+// Items tab: take a copy of an item back to the shop (buying, giving and selling are in the item sheet).
 main.addEventListener('click', e => {
   const b = e.target.closest?.('[data-returnitem]');
   if (!b) return;

@@ -139,7 +139,7 @@ def main():
     for ed in EDITIONS:
         folder = os.path.join(ROOT, 'images', 'items', ed)
         for f in os.listdir(folder):
-            if f'items/{ed}/{f}' not in written:
+            if f'items/{ed}/{f}' not in written and not f.startswith('FH'):   # FH<n>: crossover items (tools/extract-fh-crossover-items.py)
                 os.remove(os.path.join(folder, f))
                 print('deleted', f'items/{ed}/{f}')
     man = json.load(open(MANIFEST, encoding='utf-8'))

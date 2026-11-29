@@ -409,7 +409,7 @@ html.phone .pm .restmodal .itcard{width:min(240px,70vw)}
 .pm .sp .spc button:disabled{opacity:.3;cursor:not-allowed}
 .pm .hud .stat .sp>b, .pm .hud .stat .sp>.edv{font-size:18px;color:var(--text)}
 .pm .hud{gap:14px;padding:8px 14px;background:linear-gradient(180deg,#2a2217,#201910);border-radius:14px;flex-wrap:wrap}
-.pm .hud .portrait{width:72px;height:72px;border:2px solid var(--accent);background-size:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pm .hud .portrait{--s:72px;width:72px;height:72px;border:2px solid var(--accent);background-size:cover;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .pm .hud h1{font-size:17px}
 .pm .hud .who .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .pm .hud .who .chip{padding:1px 8px;font-size:11px}
@@ -486,10 +486,13 @@ html.phone .pm .restmodal .itcard{width:min(240px,70vw)}
 @media (min-width:1040px){
   .pm .hud{flex-wrap:nowrap;gap:10px}
   .pm .hud .sep{display:none}
-  .pm .hud .portrait{width:56px;height:56px}
+  .pm .hud .portrait{--s:56px;width:56px;height:56px}
   .pm .hud .who{min-width:0;flex:0 1 auto}
   .pm .hud .chname{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pm .hud .who .chips{flex-wrap:nowrap;overflow:hidden}
   .pm .hud .xp{flex:0 1 240px;min-width:110px}
   .pm .hud .counters{flex-wrap:nowrap;flex:none}
 }
+/* Item cards in the inventory modal (2026-11-29): item pictures are 208/300 (GH2E) or 196/300 (Frosthaven), not 5/7, so they are shown whole. */
+.pm .pcard.itpc{aspect-ratio:208/300}
+.pm .pcard.itpc > img{object-fit:contain}
