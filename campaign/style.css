@@ -114,7 +114,7 @@ ul.tiles .cardrow.ins-before { box-shadow:inset 3px 0 0 var(--accent); } ul.tile
 .zone ul.tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; }
 .cardrow.tile { flex-direction:column; align-items:stretch; gap:4px; padding:4px; margin:0; }
 .cardrow.tile .tilebar { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
-.cardpic { width:100%; height:auto; display:block; border-radius:6px; background:#120f0b; min-height:60px; }
+.cardpic { width:100%; height:auto; display:block; border-radius:6px; background:#120f0b; color:transparent; min-height:60px; }
 .noimg { display:flex; align-items:center; justify-content:center; min-height:90px; padding:6px; text-align:center; border:1px dashed var(--line); border-radius:6px; color:var(--muted); font-size:12px; }
 .cardrow.tile .cname { white-space:normal; overflow:visible; }
 
