@@ -24,7 +24,6 @@ import { ENHANCE_SLOTS } from '../scripts/games/card_enhancement_slots.js';
 
 const OUT = join(ROOT, 'scripts', 'games', 'card_enhancement_dots.js');
 const REPORT = join(ROOT, 'tools', 'enhancement-dots-report.txt');
-const FH = join(ROOT, 'import', 'fh-enhancer-review-decisions.json');
 const ENH_DATA = join(ROOT, 'tools', 'review', 'enh-data.json');                  // what tools/review/enhancements.html shows: every card with dots, the guess, the decided dots, the card code and fh_enhancer
 const OVERRIDES = join(ROOT, 'import', 'enhancement-dot-overrides.json');       // { card id: { dot index: { w?, m?, l?, g?, n? } } } decided by the owner
 const ABILITY = new Set(['attack', 'move', 'heal', 'shield', 'retaliate', 'teleport', 'summon', 'pull', 'push', 'pierce', 'condition', 'jump', 'loot', 'fly']);
@@ -124,7 +123,6 @@ const codes = args.length ? args : classes;
 const manual = existsSync(OVERRIDES) ? JSON.parse(readFileSync(OVERRIDES, 'utf8')) : {};
 const classInfo = Object.fromEntries([...readFileSync(join(ROOT, 'scripts', 'games', 'gh2_classes.js'), 'utf8').matchAll(/"i":(\d+),"code":"([^"]+)","name":"([^"]+)","src":"([^"]+)"/g)].map(m => [m[1], { code: m[2], name: m[3], src: m[4] }]));
 const enhData = {};                                                              // every card with dots, for tools/review/enhancements.html
-const fhDecisions = existsSync(FH) ? Object.fromEntries(JSON.parse(readFileSync(FH, 'utf8')).map(e => [e.id, { decision: e.decision, note: e.note, kinds: e.kinds, theirs: e.theirs }])) : {};
 function cardText(j) {                                                           // every text of the card code, for the search box of the review page
   const out = [];
   (function walk(v, key) {
@@ -146,7 +144,7 @@ eachCard(codes, ({ id, name, card, json }) => {
   const slots = ENHANCE_SLOTS[id] || [];
   if (!slots.length) {                                                         // no marker placed yet: the review page still lists the card
     const ci0 = classInfo[card.cls], cd = cardDots(json);
-    enhData[id] = { id, class: ci0.name, cls: ci0.code, name: json.name, lv: card.lv, lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: [], dots: [], guess: [], code: cd.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json), fh: fhDecisions[id] || null };
+    enhData[id] = { id, class: ci0.name, cls: ci0.code, name: json.name, lv: card.lv, lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: [], dots: [], guess: [], code: cd.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json) };
     return;
   }
   stats.cards++;
@@ -163,7 +161,7 @@ eachCard(codes, ({ id, name, card, json }) => {
   for (const d of bad.filter(d => d.w !== null)) { stats.uncertain++; report.push(`CHECK       ${name} / ${card.slug} (id ${id}) dot ${d.i} ${d.w}${d.shape ? `, the card code says ${d.shape}, the picture ${slots[d.i].k}` : ''}${d.m ? ', multiple targets (guessed from card text)' : ''}`); }
   result[id] = out.map(({ shape, ...d }) => d);
   enhData[id] = { id, class: ci.name, cls: ci.code, name: json.name, lv: card.lv, lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: slots.map(({ x, y, k, h }) => ({ x, y, k, h })),
-    dots: result[id], guess, code: codeDots.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json), fh: fhDecisions[id] || null };
+    dots: result[id], guess, code: codeDots.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json) };
 });
 const existing = {};
 if (args.length && existsSync(OUT)) {                                              // a run for some classes keeps the other classes
