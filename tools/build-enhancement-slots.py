@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 OUT = os.path.join(ROOT, 'scripts', 'games', 'card_enhancement_slots.js')
 REPORT = os.path.join(HERE, 'enhancement-slots-report.txt')
-OVERRIDES = os.path.join(ROOT, 'import', 'enhancement-overrides.json')      # decisions made in tools/review/index.html: { card id: { status, markers, note } }
+OVERRIDES = os.path.join(ROOT, 'import', 'enhancement-overrides.json')      # decisions made in tools/review/enhancements.html: { card id: { status, markers, note } }
 
 
 def load_overrides():

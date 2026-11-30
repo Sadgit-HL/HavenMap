@@ -24,13 +24,10 @@ import { ENHANCE_SLOTS } from '../scripts/games/card_enhancement_slots.js';
 
 const OUT = join(ROOT, 'scripts', 'games', 'card_enhancement_dots.js');
 const REPORT = join(ROOT, 'tools', 'enhancement-dots-report.txt');
-const REVIEW = join(ROOT, 'tools', 'review', 'dots-data.json');                 // what tools/review/dots.html shows: the cards with a dot to decide or check
 const FH = join(ROOT, 'import', 'fh-enhancer-review-decisions.json');
 const ENH_DATA = join(ROOT, 'tools', 'review', 'enh-data.json');                  // what tools/review/enhancements.html shows: every card with dots, the guess, the decided dots, the card code and fh_enhancer
 const OVERRIDES = join(ROOT, 'import', 'enhancement-dot-overrides.json');       // { card id: { dot index: { w?, m?, l?, g?, n? } } } decided by the owner
 const ABILITY = new Set(['attack', 'move', 'heal', 'shield', 'retaliate', 'teleport', 'summon', 'pull', 'push', 'pierce', 'condition', 'jump', 'loot', 'fly']);
-const CONDITIONS = new Set(['poison', 'wound', 'muddle', 'immobilize', 'stun', 'disarm', 'curse', 'bane', 'brittle', 'plague', 'impair', 'bless', 'strengthen', 'regenerate', 'ward', 'safeguard', 'invisible']);
-const RECHECK_CLASSES = new Set(['Deathwalker']);                                   // classes whose every dot is shown again on the review page, besides every condition dot
 const SUMMON_STATS = ['health', 'move', 'attack', 'range'];
 const ALL_TEXT_MULTI = /\b(all|each|every)\b[^.]*\b(allies|ally|enemies|enemy|figures|figure|adjacent|summons)\b|\bany number\b|\bup to\b/i;
 
@@ -126,7 +123,6 @@ const classes = [...readFileSync(join(ROOT, 'scripts', 'games', 'gh2_classes.js'
 const codes = args.length ? args : classes;
 const manual = existsSync(OVERRIDES) ? JSON.parse(readFileSync(OVERRIDES, 'utf8')) : {};
 const classInfo = Object.fromEntries([...readFileSync(join(ROOT, 'scripts', 'games', 'gh2_classes.js'), 'utf8').matchAll(/"i":(\d+),"code":"([^"]+)","name":"([^"]+)","src":"([^"]+)"/g)].map(m => [m[1], { code: m[2], name: m[3], src: m[4] }]));
-const review = {};
 const enhData = {};                                                              // every card with dots, for tools/review/enhancements.html
 const fhDecisions = existsSync(FH) ? Object.fromEntries(JSON.parse(readFileSync(FH, 'utf8')).map(e => [e.id, { decision: e.decision, note: e.note, kinds: e.kinds, theirs: e.theirs }])) : {};
 function cardText(j) {                                                           // every text of the card code, for the search box of the review page
@@ -157,15 +153,7 @@ eachCard(codes, ({ id, name, card, json }) => {
   const codeDots = cardDots(json);
   const { out, left } = match(codeDots, slots);
   const guess = out.map(({ shape, ...d }) => ({ ...d }));                      // before the owner's decisions: tools/review/enhancements.html shows it beside the decided dot
-  const raw = out.filter(d => d.u);                                              // before the owner's decisions: the review page shows these
   const ci = classInfo[card.cls];
-  const recheck = out.map((d, i) => i).filter(i => RECHECK_CLASSES.has(ci.name) || CONDITIONS.has(out[i].w) || CONDITIONS.has(manual[id]?.[i]?.w));      // the owner's saved decisions count too
-  if (raw.length || recheck.length) {
-    const slug = card.slug.replace(/[‐-―]/g, '-');
-    review[id] = { id, class: ci.name, name: json.name, lv: card.lv, pic: `images/character-abilities/${ci.src}/${ci.code.toLowerCase()}-${ci.src === 'fh' ? 'fh-' : ''}${slug}.webp`,
-      lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: slots.map(({ x, y, k, h }) => ({ x, y, k, h })), dots: out.map(({ shape, ...d }) => d),
-      code: codeDots.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), todo: raw.map(d => d.i), recheck };
-  }
   for (const [di, patch] of Object.entries(manual[id] || {})) if (out[di]) { Object.assign(out[di], patch, { u: 0 }); if (patch.w === 'none') out[di].x = 1; }
   for (const d of out) if (d.w === 'target') d.m = 0;                              // +target never counts the multiple target doubler
   stats.dots += out.length;
@@ -189,7 +177,6 @@ writeFileSync(OUT, [
   '// What each enhancement dot of an ability card enhances, by card id, in the order of the dots in card_enhancement_slots.js: i = index of the dot, w = what it enhances,',
   '// g = action, m = multiple targets, l = lost action, n = hexes of the area, u = guessed or missing (tools/enhancement-dots-report.txt).',
   '', 'export const ENHANCE_DOTS = {', ...lines, '};', ''].join('\n'));
-writeFileSync(REVIEW, JSON.stringify(review));
 writeFileSync(ENH_DATA, JSON.stringify(enhData));
 writeFileSync(REPORT, `classes ${codes.length}, cards with dots ${stats.cards}, dots ${stats.dots}, unmatched ${stats.noMatch}, to check ${stats.uncertain}\n${report.join('\n')}${report.length ? '\n' : ''}`);
 console.log(readFileSync(REPORT, 'utf8').split('\n').slice(0, 1).join(''));
