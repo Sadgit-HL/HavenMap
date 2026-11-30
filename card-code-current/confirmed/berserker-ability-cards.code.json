@@ -1410,7 +1410,10 @@
      "subActions": [
       {
        "type": "custom",
-       "text": "%target% all, %range% 2"
+       "text": "%target% all, %range% 2",
+       "enhancement": [
+        "square"
+       ]
       }
      ]
     },

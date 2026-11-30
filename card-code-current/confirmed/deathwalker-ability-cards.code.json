@@ -221,7 +221,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move one %fh-shadow% up to 5 hexes."
+     "text": "Move one %fh-shadow% up to 5 hexes.",
+     "enhancement": [
+      "square"
+     ]
     }
    ]
   }
@@ -278,7 +281,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move all %fh-shadow% up to 2 hexes."
+     "text": "Move all %fh-shadow% up to 2 hexes.",
+     "enhancement": [
+      "square"
+     ]
     }
    ]
   }
@@ -541,7 +547,10 @@
     },
     {
      "type": "custom",
-     "text": "Move all %fh-shadow% up to 1 hex."
+     "text": "Move all %fh-shadow% up to 1 hex.",
+     "enhancement": [
+      "square"
+     ]
     }
    ]
   }
@@ -694,7 +703,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move one %fh-shadow% up to 4 hexes."
+     "text": "Move one %fh-shadow% up to 4 hexes.",
+     "enhancement": [
+      "square"
+     ]
     },
     {
      "type": "custom",
@@ -799,7 +811,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move all %fh-shadow% up to 3 hexes."
+     "text": "Move all %fh-shadow% up to 3 hexes.",
+     "enhancement": [
+      "square"
+     ]
     }
    ]
   }
@@ -1094,7 +1109,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move one %fh-shadow% up to 3 hexes to an unoccupied hex."
+     "text": "Move one %fh-shadow% up to 3 hexes to an unoccupied hex.",
+     "enhancement": [
+      "square"
+     ]
     },
     {
      "type": "custom",
@@ -1235,7 +1253,10 @@
     },
     {
      "type": "custom",
-     "text": "Move two %fh-shadow% up to 4 hexes."
+     "text": "Move two %fh-shadow% up to 4 hexes.",
+     "enhancement": [
+      "square"
+     ]
     }
    ]
   }
@@ -1332,7 +1353,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Move two %fh-shadow% up to 3 hexes."
+     "text": "Move two %fh-shadow% up to 3 hexes.",
+     "enhancement": [
+      "square"
+     ]
     },
     {
      "type": "custom",
@@ -1417,7 +1441,10 @@
     },
     {
      "type": "custom",
-     "text": "Move all %fh-shadow% up to 5 hexes."
+     "text": "Move all %fh-shadow% up to 5 hexes.",
+     "enhancement": [
+      "square"
+     ]
     },
     {
      "type": "mandatory",

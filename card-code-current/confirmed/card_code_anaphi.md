@@ -155,7 +155,7 @@ top:
       enhancement: [diamond]
       sub:
         - pierce: 2
-          enhancement: [circle]
+          enhancement: [square]
 bottom:
   actions:
     - move: 3

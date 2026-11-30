@@ -182,10 +182,12 @@ top:
       enhancement: [circle]
   - multi:
     - move: 3
+      enhancement: [circle]
     - custom: "%blinkblade-0% -1 %move%"
   - multi:
     - custom: "%blinkblade-1% %wound%, %xp1%"
     - attack: 3
+      enhancement: [circle]
   lost: t
 bottom:
   actions:

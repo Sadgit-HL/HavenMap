@@ -654,6 +654,7 @@ top:
     sub:
     - target: 2
     - range: 1
+      enhancement: [square]
   - divider
   - attack: 5
     enhancement: [diamond]

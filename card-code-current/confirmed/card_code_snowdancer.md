@@ -583,6 +583,7 @@ top:
 bottom:
   actions:
   - move: 2
+    enhancement: [circle]
   - optional:
     - consume: [ice]
     - custom: "Create one 1-hex hazardous terrain tile in an adjacent featureless hex."

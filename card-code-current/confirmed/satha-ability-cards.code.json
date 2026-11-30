@@ -1710,7 +1710,10 @@
       },
       {
        "type": "range",
-       "value": 1
+       "value": 1,
+       "enhancement": [
+        "square"
+       ]
       }
      ]
     },

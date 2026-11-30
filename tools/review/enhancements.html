@@ -183,8 +183,12 @@ async function load() {
   [R, E, ovM, ovD] = await Promise.all([get('review-data.json'), get('enh-data.json'), get('../../import/enhancement-overrides.json'), get('../../import/enhancement-dot-overrides.json')]);
   origM = JSON.parse(JSON.stringify(ovM)); origD = JSON.parse(JSON.stringify(ovD));
   let edits = {};
-  try { const l = JSON.parse(localStorage.getItem(LS) || 'null'); if (l?.dirty) { ovM = l.ovM; ovD = l.ovD; edits = l.edits || {}; $('saved').textContent = 'unsaved changes restored'; } } catch { /* ignore */ }
-  for (const id of Object.keys(R).map(Number).sort((a, b) => a - b)) cards[id] = build(id, edits[id]);
+  let stored = null;
+  try { const l = JSON.parse(localStorage.getItem(LS) || 'null'); if (l?.dirty) { edits = l.edits || {}; stored = l; } } catch { /* ignore */ }
+  for (const id of Object.keys(R).map(Number).sort((a, b) => a - b)) {
+    cards[id] = build(id, edits[id]);
+    if (stored && edits[id] && cards[id].touched) { for (const [o, from] of [[ovM, stored.ovM], [ovD, stored.ovD]]) { if (from?.[id]) o[id] = from[id]; else delete o[id]; } $('saved').textContent = 'unsaved changes restored'; }
+  }
   order = Object.keys(cards).map(Number);
   const classes = [...new Set(order.map(id => cards[id].class))].sort(), levels = [...new Set(order.map(id => String(cards[id].lv)))].sort((a, b) => (a === 'X' ? 0 : +a) - (b === 'X' ? 0 : +b));
   $('fClass').innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
@@ -203,7 +207,7 @@ function build(id, edit) {
   const mk = e.slots.map((s, i) => ({ x: s.x, y: s.y, k: s.k, ...dotOf(e.dots[i]) }));
   const c = { id, class: r.class, cls: r.cls, name: r.name, lv: r.lv, pic: r.pic, expected: r.expected, detected: r.detected, e, status: ovM[id]?.status || r.status || '', note: ovM[id]?.note ?? r.note ?? '', touched: false };
   c.base = JSON.stringify(mk); c.baseStatus = c.status; c.baseNote = c.note;
-  if (edit) { c.mk = edit.mk; c.status = edit.status; c.note = edit.note; c.touched = true; } else c.mk = JSON.parse(c.base);
+  if (edit && edit.base === c.base) { c.mk = edit.mk; c.status = edit.status; c.note = edit.note; c.touched = true; } else c.mk = JSON.parse(c.base);
   c.flags = flagsOf(c);
   return c;
 }
@@ -332,7 +336,7 @@ function renderStage() {
   const bad = new Set(cur.flags.filter(f => f.i >= 0 && !['note', 'session', 'guess'].includes(f.k)).map(f => f.i));
   st.querySelector('.mk-layer').innerHTML = cur.mk.map((m, i) => `<div class="mk${m === sel ? ' sel' : ''}${m.u ? ' guess' : ''}${bad.has(i) ? ' prob' : ''}" data-i="${i}" style="left:${m.x * 100}%;top:${m.y * 100}%">${svg(m.k)}<span class="n">${i + 1} ${esc(dLabel(m))}</span></div>`).join('');
 }
-const dLabel = d => (d.w === null ? '?' : d.w === 'none' ? 'stray' : d.w.replace('summon_', 's.')) + (d.n ? ` ${d.n}` : '') + (d.m ? ' x' : '') + (d.l ? ' L' : '');
+const dLabel = d => (d.w === null ? '?' : d.w === 'none' ? 'stray' : d.w === 'custom' && d.a ? `custom (${String(d.a).replace(/_/g, ' ')})` : d.w.replace('summon_', 's.')) + (d.n ? ` ${d.n}` : '') + (d.m ? ' x' : '') + (d.l ? ' L' : '');
 
 // ---------- side panel ----------
 function priceRow(d) {
@@ -379,7 +383,7 @@ function renderSide() {
     <div class="sec"><h4>+1 priced as</h4><select id="aSel"><option value="">Default</option><option value="none">No +1</option>${['attack', 'move', 'heal', 'range', 'target', 'push', 'pull', 'pierce', 'shield', 'retaliate', 'teleport', 'shadow_move', 'summon_health', 'summon_move', 'summon_attack', 'summon_range'].map(a => `<option value="${a}">${a.replace(/_/g, ' ')}</option>`).join('')}</select></div>
     <div class="sec"><h4>Ability line</h4><select id="gSel"><option value="">None</option>${gs.map(g => `<option value="${g}">${esc(gName(g))}</option>`).join('')}</select></div>
     <div class="sec"><div class="tog"><label><input type="checkbox" id="tM"${d.m ? ' checked' : ''}> Multiple targets <kbd>G</kbd></label><label><input type="checkbox" id="tL"${d.l ? ' checked' : ''}> Lost action <kbd>O</kbd></label></div></div>
-    <div class="sec"><h4>Prices at level ${esc(c.lv)}</h4>${priceRow(d)}${c.e.guess[i] && c.e.guess.length === c.mk.length ? `<div class="muted" style="margin-top:4px">Guess: ${esc(dLabel(c.e.guess[i]))}</div>` : ''}</div>` : ''}
+    <div class="sec"><h4>Prices at level ${esc(c.lv)}</h4>${priceRow(d)}${c.e.guess[i] && c.e.guess.length === c.mk.length ? `<div class="muted" style="margin-top:4px">Generator guess: ${esc(dLabel(c.e.guess[i]))}</div>` : ''}</div>` : ''}
     <div class="sec"><h4>Note</h4><textarea id="note">${esc(c.note)}</textarea></div>
     <div class="btns"><button type="button" class="primary" id="bOk">Confirm</button><button type="button" id="bRevert"${c.touched ? '' : ' disabled'} title="Discard the unsaved changes of this card">Revert</button><button type="button" id="bPrev">Prev</button><button type="button" id="bNext">Next</button></div>`;
   if (d) { const a = $('aSel'), g = $('gSel'); if (a) a.value = 'a' in d ? (d.a === null ? 'none' : d.a) : ''; if (g) g.value = d.g || ''; }
@@ -441,7 +445,7 @@ function sync(c) {
 }
 function persist() {
   $('saved').textContent = 'unsaved';
-  const edits = {}; for (const c of Object.values(cards)) if (c.touched) edits[c.id] = { mk: c.mk, status: c.status, note: c.note };
+  const edits = {}; for (const c of Object.values(cards)) if (c.touched) edits[c.id] = { base: c.base, mk: c.mk, status: c.status, note: c.note };
   try { localStorage.setItem(LS, JSON.stringify({ dirty: true, ovM, ovD, edits })); } catch { /* ignore */ }
   clearTimeout(saveTimer); saveTimer = setTimeout(writeFiles, 400);
 }

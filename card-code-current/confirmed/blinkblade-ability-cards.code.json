@@ -573,7 +573,10 @@
      "actions": [
       {
        "type": "move",
-       "value": 3
+       "value": 3,
+       "enhancement": [
+        "circle"
+       ]
       },
       {
        "type": "custom",
@@ -590,7 +593,10 @@
       },
       {
        "type": "attack",
-       "value": 3
+       "value": 3,
+       "enhancement": [
+        "circle"
+       ]
       }
      ]
     }

@@ -7,6 +7,7 @@ level: 1
 top:
   actions:
   - custom: "Create two %damage%1 traps in empty hexes within %range%2 ."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -47,6 +48,7 @@ level: 1
 top:
   actions:
   - custom: "Create one %damage%4 trap in an empty hex within %range%2."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -61,6 +63,7 @@ level: 1
 top:
   actions:
   - custom: "Create one %damage%3 , %immobilize% trap in an empty hex within %range%2."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -97,6 +100,7 @@ level: 1
 top:
   actions:
   - custom: "Create one %heal%4 trap in an adjacent empty hex."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -183,6 +187,7 @@ level: X
 top:
   actions:
   - custom: "Replace one adjacent trap with a %damage%5 , %wound% trap."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -230,6 +235,7 @@ level: 3
 top:
   actions:
   - custom: "Create one %damage%5 trap in an empty hex within %range%3."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -243,6 +249,7 @@ level: 3
 top:
   actions:
   - custom: "Create one %heal%3 , %strengthen%, %bless% trap in an adjacent empty hex."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -257,6 +264,7 @@ level: 4
 top:
   actions:
   - custom: "Create two %damage%3 traps in empty hexes within %range%2 ."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -270,6 +278,7 @@ level: 4
 top:
   actions:
   - custom: "Create two %heal%3 traps in empty hexes within %range%2 ."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -324,6 +333,7 @@ level: 6
 top:
   actions:
   - custom: "Replace one adjacent trap with one %damage%6 , %stun% trap."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:
@@ -416,6 +426,7 @@ top:
 bottom:
   actions:
   - custom: "Create two %heal%1 , %regenerate%, %ward% traps in adjacent empty hexes."
+    enhancement: [square]
   xp: 1
 
 name: Dangerous Cargo
@@ -440,6 +451,7 @@ level: 9
 top:
   actions:
   - custom: "Destroy three traps within %range%3 to create one %damage%9 , %wound%, %poison%, %stun% trap in an empty hex within %range%3."
+    enhancement: [square]
   xp: 1
 bottom:
   actions:

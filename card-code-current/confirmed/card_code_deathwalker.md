@@ -87,6 +87,7 @@ top:
 bottom:
   actions:
   - custom: "Move one %fh-shadow% up to 5 hexes."
+    enhancement: [square]
 
 name: Black Barrage
 initiative: 28
@@ -105,6 +106,7 @@ top:
 bottom:
   actions:
   - custom: "Move all %fh-shadow% up to 2 hexes."
+    enhancement: [square]
 
 name: Call of Doom
 initiative: 32
@@ -207,6 +209,7 @@ bottom:
   - move: 2
     enhancement: [square]
   - custom: "Move all %fh-shadow% up to 1 hex."
+    enhancement: [square]
 
 name: Forceful Spirits
 initiative: 34
@@ -259,6 +262,7 @@ top:
 bottom:
   actions:
   - custom: "Move one %fh-shadow% up to 4 hexes."
+    enhancement: [square]
   - custom: "If the moved %fh-shadow% is in the same hex as an enemy, that enemy suffers %damage%3, remove the %fh-shadow%, and gain %xp1%."
 
 name: Deepening Despair
@@ -297,6 +301,7 @@ top:
 bottom:
   actions:
   - custom: "Move all %fh-shadow% up to 3 hexes."
+    enhancement: [square]
 
 name: Ritual Sacrifice
 initiative: 13
@@ -408,6 +413,7 @@ top:
 bottom:
   actions:
   - custom: "Move one %fh-shadow% up to 3 hexes to an unoccupied hex."
+    enhancement: [square]
   - custom: "%teleport% to the hex with the moved %fh-shadow%, then remove the %fh-shadow% and gain %xp1%."
   - attack: 3
 
@@ -454,6 +460,7 @@ bottom:
     - consume: [dark]
     - custom: "+2 %move%"
   - custom: "Move two %fh-shadow% up to 4 hexes."
+    enhancement: [square]
 
 name: Hungry Grasps
 initiative: 25
@@ -493,6 +500,7 @@ top:
 bottom:
   actions:
   - custom: "Move two %fh-shadow% up to 3 hexes."
+    enhancement: [square]
   - custom: "One enemy adjacent to both moved %fh-shadow% suffers %damage%3."
   - optional:
     - consume: [dark]
@@ -519,6 +527,7 @@ bottom:
   actions:
   - custom: "Place two %fh-shadow% in adjacent hexes."
   - custom: "Move all %fh-shadow% up to 5 hexes."
+    enhancement: [square]
   - mandatory:
     - dark
   xp: 1

@@ -8,7 +8,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create two %damage%1 traps in empty hexes within %range%2 ."
+     "text": "Create two %damage%1 traps in empty hexes within %range%2 .",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -114,7 +117,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create one %damage%4 trap in an empty hex within %range%2."
+     "text": "Create one %damage%4 trap in an empty hex within %range%2.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -145,7 +151,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create one %damage%3 , %immobilize% trap in an empty hex within %range%2."
+     "text": "Create one %damage%3 , %immobilize% trap in an empty hex within %range%2.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -225,7 +234,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create one %heal%4 trap in an adjacent empty hex."
+     "text": "Create one %heal%4 trap in an adjacent empty hex.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -439,7 +451,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Replace one adjacent trap with a %damage%5 , %wound% trap."
+     "text": "Replace one adjacent trap with a %damage%5 , %wound% trap.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -560,7 +575,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create one %damage%5 trap in an empty hex within %range%3."
+     "text": "Create one %damage%5 trap in an empty hex within %range%3.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -590,7 +608,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create one %heal%3 , %strengthen%, %bless% trap in an adjacent empty hex."
+     "text": "Create one %heal%3 , %strengthen%, %bless% trap in an adjacent empty hex.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -621,7 +642,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create two %damage%3 traps in empty hexes within %range%2 ."
+     "text": "Create two %damage%3 traps in empty hexes within %range%2 .",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -646,7 +670,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create two %heal%3 traps in empty hexes within %range%2 ."
+     "text": "Create two %heal%3 traps in empty hexes within %range%2 .",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -776,7 +803,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Replace one adjacent trap with one %damage%6 , %stun% trap."
+     "text": "Replace one adjacent trap with one %damage%6 , %stun% trap.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -1000,7 +1030,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Create two %heal%1 , %regenerate%, %ward% traps in adjacent empty hexes."
+     "text": "Create two %heal%1 , %regenerate%, %ward% traps in adjacent empty hexes.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1
@@ -1051,7 +1084,10 @@
    "actions": [
     {
      "type": "custom",
-     "text": "Destroy three traps within %range%3 to create one %damage%9 , %wound%, %poison%, %stun% trap in an empty hex within %range%3."
+     "text": "Destroy three traps within %range%3 to create one %damage%9 , %wound%, %poison%, %stun% trap in an empty hex within %range%3.",
+     "enhancement": [
+      "square"
+     ]
     }
    ],
    "xp": 1

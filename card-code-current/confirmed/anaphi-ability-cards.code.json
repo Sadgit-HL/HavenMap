@@ -388,7 +388,7 @@
        "type": "pierce",
        "value": 2,
        "enhancement": [
-        "circle"
+        "square"
        ]
       }
      ]

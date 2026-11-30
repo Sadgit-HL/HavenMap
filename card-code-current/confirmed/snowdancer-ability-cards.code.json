@@ -1692,7 +1692,10 @@
    "actions": [
     {
      "type": "move",
-     "value": 2
+     "value": 2,
+     "enhancement": [
+      "circle"
+     ]
     },
     {
      "type": "optional",
