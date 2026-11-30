@@ -284,13 +284,17 @@ def overrides_only():
     changed = 0
     byc = {c['code']: c for c in ts.load_classes()}
     mds = {}
-    for rec in review.values():                                            # the card code may have changed since the last full run: refresh what the page compares with
+    ini_of = {str(c['id']): c.get('ini') for c in ts.load_cards()}
+    for k, rec in review.items():                                            # the card code may have changed since the last full run: refresh what the page compares with
         if rec['cls'] not in mds:
             fn = f"card_code_{ts.norm(byc[rec['cls']]['name']).replace('-', '_')}.md"
             mds[rec['cls']] = next((m for m in (load_md(os.path.join(ROOT, 'card-code-current', f, fn)) for f in ('confirmed', 'wip', 'start')) if m), {})
         md = mds[rec['cls']]
         card_md = md.get((rec['name'], str(rec['lv']).upper())) or md.get(rec['name'])
-        if card_md is None: continue
+        if card_md is None:                                                # the picture name differs from the card code name (typo in the slug): match by initiative and level
+            card_md = next((v for key, v in md.items() if isinstance(key, tuple) and v.get('initiative') == ini_of.get(k) and key[1] == str(rec['lv']).upper()), None)
+            if card_md is None: continue
+            rec['name'] = card_md['name']
         shapes, hexes = expected_raw(card_md)
         rec['expected'] = {'shapes': shapes, 'hex': hexes}
         rest, missing = [m['k'] for m in rec['detected']], []
@@ -345,7 +349,7 @@ def review_all():
         for card in (c for c in ts.load_cards() if c['cls'] == cls['i']):
             if str(card['id']) in review: continue
             lv = str(card['lv']).upper()
-            j = next((x for x in lst if ts.norm(x['name']) == card['slug'] and str(x['level']).upper() == lv), None) or next((x for x in lst if ts.norm(x['name']) == card['slug']), None)
+            j = next((x for x in lst if ts.norm(x['name']) == card['slug'] and str(x['level']).upper() == lv), None) or next((x for x in lst if ts.norm(x['name']) == card['slug']), None)                 or next((x for x in lst if x.get('initiative') == card.get('ini') and str(x['level']).upper() == lv), None)      # a typo in the picture name: initiative and level
             md_card = j and (md.get((j['name'], str(j['level']).upper())) or md.get(j['name']))
             shapes, hexes = expected_raw(md_card) if md_card else (expected(j) if j else ([], 0))
             det = [{'x': m['x'], 'y': m['y'], 'k': m['k'], 'h': m.get('h', 't' if m['y'] < 0.5 else 'b')} for m in out.get(card['id'], [])]
@@ -398,7 +402,7 @@ def main():
         lst = json.load(open(jf, encoding='utf8'))
         def card_json(card):
             lv = str(card['lv']).upper()
-            return next((x for x in lst if ts.norm(x['name']) == card['slug'] and str(x['level']).upper() == lv), None) or next((x for x in lst if ts.norm(x['name']) == card['slug']), None)
+            return next((x for x in lst if ts.norm(x['name']) == card['slug'] and str(x['level']).upper() == lv), None) or next((x for x in lst if ts.norm(x['name']) == card['slug']), None)                 or next((x for x in lst if x.get('initiative') == card.get('ini') and str(x['level']).upper() == lv), None)
         mine = [c for c in cards if c['cls'] == cls['i']]
         md = load_md(os.path.join(ROOT, 'card-code-current', folder, f"card_code_{ts.norm(cls['name']).replace('-', '_')}.md"))
         def expect(c):
