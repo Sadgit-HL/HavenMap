@@ -25,17 +25,30 @@ const move = { w: 'move' }, atk = { w: 'attack' };
 const ok = (shape, list, opts) => assert.deepEqual(allowedStickers(shape, MARK_STICKERS, opts), MARK_STICKERS.filter(k => list.includes(k)));
 
 export const tests = {
-  'safeguard and regenerate cannot be enhanced in Gloomhaven 2nd edition (owner, 2026-11-28)'() {
-    for (const k of ['safeguard', 'regenerate']) {
+  'safeguard, regenerate and stun (2026-11-30) cannot be enhanced in Gloomhaven 2nd edition (owner, 2026-11-28)'() {
+    for (const k of ['safeguard', 'regenerate', 'stun']) {
       assert.ok(!MARK_STICKERS.includes(k), `${k} is not a sticker`);
       assert.ok(!POSITIVE.includes(k) && !ELEMENTS.includes(k) && !NEGATIVE.includes(k), `${k} is in no category`);
       for (const shape of ['square', 'circle', 'diamond', 'diamondPlus', 'hex']) assert.equal(accepts(shape, k, {}), false, `${shape} takes ${k}`);
     }
-    assert.deepEqual(allowedStickers('diamondPlus', [...MARK_STICKERS, 'safeguard', 'regenerate'], {}).filter(k => ['safeguard', 'regenerate'].includes(k)), []);
+    assert.deepEqual(allowedStickers('diamondPlus', [...MARK_STICKERS, 'safeguard', 'regenerate', 'stun'], {}).filter(k => ['safeguard', 'regenerate', 'stun'].includes(k)), []);
     const r = withChars(1), c = r.chars[0];
     r.chars[0].mk = r.chars[0].mk || {};
     r.chars[0].deck = [1]; r.chars[0].bench = r.chars[0].bench || [];
-    for (const k of ['safeguard', 'regenerate']) assert.equal(addMarker(r, c.id, 'c:1', { k, s: 1, x: 50, y: 50 }), r, `a new ${k} sticker is refused`);
+    for (const k of ['safeguard', 'regenerate', 'stun']) assert.equal(addMarker(r, c.id, 'c:1', { k, s: 1, x: 50, y: 50 }), r, `a new ${k} sticker is refused`);
+  },
+  'dark fog bottom: the square dot on the shadow move takes +1 (30), no jump (owner, 2026-11-30)'() {
+    const dot = ENHANCE_DOTS[5505][1];
+    assert.equal(dot.w, 'custom');
+    assert.equal(offered('square', 'plus_one', { dot }), true);
+    assert.equal(offered('square', 'jump', { dot }), false);
+    assert.equal(enhancementCost('plus_one', dot).cost, 30);
+  },
+  'no enhancement dot is designated jump: a printed jump belongs to the move (owner, 2026-11-30)'() {
+    for (const [id, dots] of Object.entries(ENHANCE_DOTS)) dots.forEach((d, i) => assert.notEqual(d.w, 'jump', `card ${id} dot ${i}`));
+  },
+  'an attack in a group with an area is a multiple-target attack (dark fog 5505 top, 2026-11-30)'() {
+    for (const [id, i] of [[5505, 0], [601, 0], [2123, 0], [1306, 0]]) assert.equal(ENHANCE_DOTS[id][i].m, 1, `card ${id} dot ${i}`);
   },
   'enhancement rules: every sticker is in a category and the categories do not overlap'() {
     const cat = [...ELEMENTS, ...NEGATIVE, ...POSITIVE, 'plus_one', 'jump', 'hex_attack'];
@@ -80,7 +93,7 @@ export const tests = {
     assert.equal(baseCost('curse'), 150);
     assert.equal(baseCost('wild'), 150);
     assert.equal(baseCost('jump'), 60);
-    assert.equal(baseCost('stun'), null);                                              // no price in the rules table
+    assert.equal(baseCost('stun'), null);                                              // stun cannot be enhanced in GH2: no price
     assert.equal(baseCost('hex_attack', { n: 4 }), 50);
     assert.equal(baseCost('hex_attack', { n: 3 }), 67);                                // 200 / 3 rounded up
   },

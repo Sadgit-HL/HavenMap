@@ -25,6 +25,8 @@ import { ENHANCE_SLOTS } from '../scripts/games/card_enhancement_slots.js';
 const OUT = join(ROOT, 'scripts', 'games', 'card_enhancement_dots.js');
 const REPORT = join(ROOT, 'tools', 'enhancement-dots-report.txt');
 const REVIEW = join(ROOT, 'tools', 'review', 'dots-data.json');                 // what tools/review/dots.html shows: the cards with a dot to decide or check
+const FH = join(ROOT, 'import', 'fh-enhancer-review-decisions.json');
+const ENH_DATA = join(ROOT, 'tools', 'review', 'enh-data.json');                  // what tools/review/enhancements.html shows: every card with dots, the guess, the decided dots, the card code and fh_enhancer
 const OVERRIDES = join(ROOT, 'import', 'enhancement-dot-overrides.json');       // { card id: { dot index: { w?, m?, l?, g?, n? } } } decided by the owner
 const ABILITY = new Set(['attack', 'move', 'heal', 'shield', 'retaliate', 'teleport', 'summon', 'pull', 'push', 'pierce', 'condition', 'jump', 'loot', 'fly']);
 const CONDITIONS = new Set(['poison', 'wound', 'muddle', 'immobilize', 'stun', 'disarm', 'curse', 'bane', 'brittle', 'plague', 'impair', 'bless', 'strengthen', 'regenerate', 'ward', 'safeguard', 'invisible']);
@@ -63,10 +65,11 @@ function cardDots(j) {
       if (!a || typeof a !== 'object') return;
       let c = ctx;
       if (ABILITY.has(a.type) && !ctx.g) {
-        const mo = a.type === 'summon' ? { m: 0, u: false } : multiOf(a, ctx.grantMulti);      // a summon's own text ("attacks all adjacent enemies") is not a multiple-target ability
+        const mo = a.type === 'summon' ? { m: 0, u: false } : multiOf(a, ctx.grantMulti || (ctx.groupArea && a.type === 'attack'));      // a summon's own text ("attacks all adjacent enemies") is not a multiple-target ability
         c = { ...ctx, g: `${hk}${gN++}`, top: a.type, m: mo.m, um: mo.u, summon: a.type === 'summon' };
       } else if (a.type === 'grant') c = { ...ctx, grant: true, grantMulti: ctx.grantMulti || !!a.multiTarget };
       else if (!ABILITY.has(a.type) && ctx.g && ['group', 'inline', 'mandatory', 'optional'].includes(a.type)) c = { ...ctx, g: null };      // a container starts new actions
+      if (a.type === 'group' && Array.isArray(a.actions) && a.actions.some(x => x?.type === 'area')) c = { ...c, groupArea: true };      // an attack in a group with an area is an area attack: multiple targets
       const base = () => ({ half: hk, g: (c.g || `${hk}${gN++}`), m: c.m || 0, l: lost && !c.summon ? 1 : 0, u: c.um ? 1 : 0 });
       const e = a.enhancement;
       if (a.type === 'summon' && Array.isArray(e)) e.forEach((s, i) => { if (s && s !== 0) dots.push({ ...base(), shape: shapeOf(s), w: `summon_${SUMMON_STATS[i]}` }); });
@@ -124,13 +127,36 @@ const codes = args.length ? args : classes;
 const manual = existsSync(OVERRIDES) ? JSON.parse(readFileSync(OVERRIDES, 'utf8')) : {};
 const classInfo = Object.fromEntries([...readFileSync(join(ROOT, 'scripts', 'games', 'gh2_classes.js'), 'utf8').matchAll(/"i":(\d+),"code":"([^"]+)","name":"([^"]+)","src":"([^"]+)"/g)].map(m => [m[1], { code: m[2], name: m[3], src: m[4] }]));
 const review = {};
+const enhData = {};                                                              // every card with dots, for tools/review/enhancements.html
+const fhDecisions = existsSync(FH) ? Object.fromEntries(JSON.parse(readFileSync(FH, 'utf8')).map(e => [e.id, { decision: e.decision, note: e.note, kinds: e.kinds, theirs: e.theirs }])) : {};
+function cardText(j) {                                                           // every text of the card code, for the search box of the review page
+  const out = [];
+  (function walk(v, key) {
+    if (Array.isArray(v)) return v.forEach(x => walk(x, key));
+    if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => walk(x, k));
+    if (typeof v === 'string' && !['type', 'enhancement', 'pattern'].includes(key)) out.push(v);
+    else if (typeof v === 'number' && key === 'value') out.push(String(v));
+  })(j.top ?? {}, 'top'); out.push('|');
+  (function walk(v, key) {
+    if (Array.isArray(v)) return v.forEach(x => walk(x, key));
+    if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => walk(x, k));
+    if (typeof v === 'string' && !['type', 'enhancement', 'pattern'].includes(key)) out.push(v);
+    else if (typeof v === 'number' && key === 'value') out.push(String(v));
+  })(j.bottom ?? {}, 'bottom');
+  return out.join(' ').replace(/%/g, '').replace(/\s+/g, ' ').trim();
+}
 const result = {}, report = [], stats = { cards: 0, dots: 0, uncertain: 0, noMatch: 0 };
 eachCard(codes, ({ id, name, card, json }) => {
   const slots = ENHANCE_SLOTS[id] || [];
-  if (!slots.length) return;
+  if (!slots.length) {                                                         // no marker placed yet: the review page still lists the card
+    const ci0 = classInfo[card.cls], cd = cardDots(json);
+    enhData[id] = { id, class: ci0.name, cls: ci0.code, name: json.name, lv: card.lv, lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: [], dots: [], guess: [], code: cd.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json), fh: fhDecisions[id] || null };
+    return;
+  }
   stats.cards++;
   const codeDots = cardDots(json);
   const { out, left } = match(codeDots, slots);
+  const guess = out.map(({ shape, ...d }) => ({ ...d }));                      // before the owner's decisions: tools/review/enhancements.html shows it beside the decided dot
   const raw = out.filter(d => d.u);                                              // before the owner's decisions: the review page shows these
   const ci = classInfo[card.cls];
   const recheck = out.map((d, i) => i).filter(i => RECHECK_CLASSES.has(ci.name) || CONDITIONS.has(out[i].w) || CONDITIONS.has(manual[id]?.[i]?.w));      // the owner's saved decisions count too
@@ -148,6 +174,8 @@ eachCard(codes, ({ id, name, card, json }) => {
   if (unmatched.length) { stats.noMatch += unmatched.length; report.push(`NO CODE     ${name} / ${card.slug} (id ${id}): dot(s) ${unmatched.map(d => d.i).join(', ')} not in the card code`); }
   for (const d of bad.filter(d => d.w !== null)) { stats.uncertain++; report.push(`CHECK       ${name} / ${card.slug} (id ${id}) dot ${d.i} ${d.w}${d.shape ? `, the card code says ${d.shape}, the picture ${slots[d.i].k}` : ''}${d.m ? ', multiple targets (guessed from card text)' : ''}`); }
   result[id] = out.map(({ shape, ...d }) => d);
+  enhData[id] = { id, class: ci.name, cls: ci.code, name: json.name, lv: card.lv, lost: { t: !!json.top?.lost, b: !!json.bottom?.lost }, slots: slots.map(({ x, y, k, h }) => ({ x, y, k, h })),
+    dots: result[id], guess, code: codeDots.map(({ half, shape, w, g, m, l, n }) => ({ half, shape, w, g, m, l, ...(n ? { n } : {}) })), text: cardText(json), fh: fhDecisions[id] || null };
 });
 const existing = {};
 if (args.length && existsSync(OUT)) {                                              // a run for some classes keeps the other classes
@@ -162,5 +190,6 @@ writeFileSync(OUT, [
   '// g = action, m = multiple targets, l = lost action, n = hexes of the area, u = guessed or missing (tools/enhancement-dots-report.txt).',
   '', 'export const ENHANCE_DOTS = {', ...lines, '};', ''].join('\n'));
 writeFileSync(REVIEW, JSON.stringify(review));
+writeFileSync(ENH_DATA, JSON.stringify(enhData));
 writeFileSync(REPORT, `classes ${codes.length}, cards with dots ${stats.cards}, dots ${stats.dots}, unmatched ${stats.noMatch}, to check ${stats.uncertain}\n${report.join('\n')}${report.length ? '\n' : ''}`);
 console.log(readFileSync(REPORT, 'utf8').split('\n').slice(0, 1).join(''));

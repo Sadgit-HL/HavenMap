@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhancement review</title>
+<style>
+:root{--bg:#16130f;--panel:#231d17;--line:#3a3026;--text:#ecdfc8;--muted:#a89a82;--accent:#c7a44a;--ok:#6cae75;--warn:#d9a441;--bad:#c9604f;--info:#6b9fd4;--fill:#2d2519;--deep:#120f0b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,"Segoe UI",Roboto,sans-serif}
+button,select,textarea,input{font:inherit;color:var(--text);background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+button{cursor:pointer}button:hover{border-color:#6b5a3c}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid rgba(199,164,74,.25);border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#16130f;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+#app{display:grid;grid-template-columns:300px minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100vh;gap:10px;padding:10px}
+#top{grid-column:1/4;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bar .grow{flex:1}
+.bar input[type=search]{width:200px}
+.bar select{max-width:150px}
+.stat{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.fc{padding:2px 9px;border-radius:999px;font-size:12px;background:var(--deep)}
+.fc.on{border-color:var(--accent);background:rgba(199,164,74,.14);color:var(--accent)}
+.fc .n{color:var(--muted);margin-left:4px}
+.fc.on .n{color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:0}
+#list{overflow:auto;padding:6px}
+#list .row{display:flex;gap:6px;align-items:center;padding:5px 7px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+#list .row:hover{border-color:#6b5a3c}
+#list .row.cur{background:rgba(199,164,74,.1);border-color:var(--accent)}
+#list .row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .row .cl{color:var(--muted);font-size:12px;white-space:nowrap}
+.chip{display:inline-block;min-width:22px;text-align:center;border-radius:999px;padding:0 6px;font-size:11px;border:1px solid var(--line)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.gold{color:var(--accent);border-color:var(--accent)}.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.info{color:var(--info);border-color:var(--info)}
+#stagewrap{display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#stage{position:relative;height:100%;max-width:100%;aspect-ratio:750/1050;user-select:none;touch-action:none}
+#stage.add{cursor:crosshair}
+#stage img{width:100%;height:100%;display:block;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}
+#stage .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.mk{position:absolute;width:4.4%;aspect-ratio:1;transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+.mk svg{width:100%;height:100%;display:block;overflow:visible}
+.mk .g{fill:rgba(0,0,0,.001);stroke:var(--accent);stroke-width:2.4;vector-effect:non-scaling-stroke}
+.mk.guess .g{stroke:var(--warn);stroke-dasharray:4 3}
+.mk.prob .g{stroke:var(--bad)}
+.mk.sel .g{stroke:#fff;stroke-width:3.4}
+.mk .n{position:absolute;left:112%;top:-34%;font-size:11px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
+#side{display:flex;flex-direction:column;gap:9px;padding:12px;overflow:auto}
+#side h2{margin:0;font-size:17px;color:var(--accent)}
+#side h4{margin:0 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.sec{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:9px}
+.muted{color:var(--muted);font-size:12px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid{display:flex;gap:4px;flex-wrap:wrap}
+.grid button{padding:3px 7px;display:flex;gap:5px;align-items:center}
+.grid button.on{border-color:var(--accent);background:rgba(199,164,74,.14)}
+.grid svg{width:15px;height:15px}
+kbd{font:11px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.tog{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.tog label{display:flex;gap:6px;align-items:center;cursor:pointer}.tog input{width:auto}
+.drow{display:flex;gap:7px;align-items:center;padding:3px 5px;border-radius:6px;cursor:pointer}.drow:hover{background:rgba(199,164,74,.06)}.drow.sel{background:rgba(199,164,74,.14)}
+.drow .i{width:18px;color:var(--muted)}.drow .s{flex:1;min-width:0}
+.frow{display:flex;gap:6px;align-items:center;padding:2px 0;cursor:pointer}.frow:hover{color:#fff}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{padding:2px 5px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:normal}
+td.d{color:var(--bad)}
+td button{padding:0 6px;font-size:11px}
+#note{width:100%;min-height:54px;background:var(--deep);resize:vertical}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+select{width:100%}
+.bar select{width:auto}
+.cost{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+.cost span b{color:var(--accent);font-weight:600}
+@media (max-width:1100px){#app{grid-template-columns:1fr;grid-template-rows:auto;height:auto}#top{grid-column:1}#list{max-height:220px}#stage{height:auto;width:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="bar">
+      <input type="search" id="fText" placeholder="Search name, text, id" title="Name, card text or id">
+      <select id="fClass" title="Class"></select>
+      <select id="fLevel" title="Level"></select>
+      <select id="fW" title="A dot that enhances"></select>
+      <select id="fShape" title="A marker of the shape"></select>
+      <select id="fStatus" title="Status">
+        <option value="">Any status</option>
+        <option value="unconf">Not confirmed</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="session">Edited in this session</option>
+        <option value="undecided">Has an undecided dot</option>
+        <option value="nomark">No marker placed</option>
+      </select>
+      <select id="fFh" title="fh_enhancer">
+        <option value="">fh_enhancer: any</option>
+        <option value="in">In the fh review</option>
+        <option value="theirs">Decided: theirs</option>
+        <option value="ours">Decided: ours</option>
+        <option value="other">Decided: other</option>
+        <option value="not">Not in the fh review</option>
+      </select>
+      <select id="fSort" title="Sort">
+        <option value="id">Sort: id</option>
+        <option value="name">Sort: class and name</option>
+        <option value="prob">Sort: most problems</option>
+      </select>
+      <button id="bClear" title="Reset every filter">Clear</button>
+      <span class="stat" id="stat"></span>
+      <span class="grow"></span>
+      <span class="stat" id="saved"></span>
+      <button id="bLinkM" title="Write every change into import/enhancement-overrides.json">Link markers</button>
+      <button id="bLinkD" title="Write every change into import/enhancement-dot-overrides.json">Link dots</button>
+      <button id="bDown" title="Download both override files">Download</button>
+    </div>
+    <div class="bar chips" id="chips"></div>
+  </div>
+  <div id="list" class="panel"></div>
+  <div id="stagewrap" class="panel"><div id="stage"></div></div>
+  <div id="side" class="panel"></div>
+</div>
+<script type="module">
+import { allowedStickers, enhancementCost } from '../../scripts/campaign/enhancementRules.js';
+import { MARK_STICKERS } from '../../scripts/campaign/classTokens.js';
+
+const SHAPES = ['square', 'diamond', 'diamondPlus', 'circle', 'hex'];
+const LABEL = { square: 'Square', diamond: 'Diamond', diamondPlus: 'Diamond+', circle: 'Circle', hex: 'Hex dot' };
+const SHAPE_KEY = { 1: 'square', 2: 'diamond', 3: 'diamondPlus', 4: 'circle', 5: 'hex' };
+const GLYPH = {
+  square: '<rect class="g" x="14" y="14" width="72" height="72"/>',
+  diamond: '<path class="g" d="M50 6 L94 50 L50 94 L6 50 Z"/>',
+  diamondPlus: '<path class="g" d="M50 6 L94 50 L50 94 L6 50 Z"/><path class="g" d="M50 30 V70 M30 50 H70"/>',
+  circle: '<circle class="g" cx="50" cy="50" r="40"/>',
+  hex: '<path class="g" d="M50 6 L88 28 L88 72 L50 94 L12 72 L12 28 Z"/>',
+};
+const svg = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${GLYPH[k]}</svg>`;
+const ABILITY = [['attack', 'A'], ['move', 'M'], ['heal', 'H'], ['range', 'R'], ['target', 'T'], ['push', 'U'], ['pull', 'L'], ['pierce', 'I'], ['shield', 'S'], ['retaliate', 'E'], ['teleport', 'P'], ['condition', 'D']];
+const SUMMON = ['summon_health', 'summon_move', 'summon_attack', 'summon_range'];
+const W_ALL = [...ABILITY.map(a => a[0]), ...SUMMON, 'area_hex', 'custom', 'none'];
+const W_KEY = Object.fromEntries(ABILITY.map(([w, k]) => [k.toLowerCase(), w]));
+const ODD_MULTI = new Set(['range', 'push', 'pull', 'pierce', 'shield', 'retaliate', 'target', 'custom', 'area_hex', 'teleport']);
+const FH_W = { 'summon hp': 'summon_health', 'summon move': 'summon_move', 'summon attack': 'summon_attack', 'summon range': 'summon_range', jump: 'move' };
+const fhW = a => (a == null || a === '#null' ? null : FH_W[a] || a);
+const fhShape = k => (k === 'diamond+' ? 'diamondPlus' : k);
+
+const CHIPS = [
+  ['nosticker', 'No sticker fits', 'A dot that takes no sticker at all'],
+  ['guess', 'Guessed', 'A dot the generator guessed and nobody decided'],
+  ['nocode', 'Not in card code', 'No dot of the card code fits this marker'],
+  ['custom', 'Custom', 'The card code has no name for the dot'],
+  ['nogroup', 'No ability line', 'The dot belongs to no ability line (g)'],
+  ['cnt', 'Differs from card code', 'The markers do not match the shapes and hexes of the card code'],
+  ['fh_shape', 'fh: shape', 'Shape differs from fh_enhancer'],
+  ['fh_ability', 'fh: ability', 'Ability differs from fh_enhancer'],
+  ['fh_mult', 'fh: multiple', 'Multiple targets differ from fh_enhancer'],
+  ['fh_count', 'fh: count', 'A different number of dots than fh_enhancer'],
+  ['m_guess', 'Multiple guessed', 'Multiple targets guessed from card text'],
+  ['m_odd', 'Multiple, odd ability', 'Multiple targets on range, push, pull, pierce, shield, retaliate, teleport, target, custom or hex'],
+  ['m_area', 'Area, not multiple', 'An attack next to an area that is not marked multiple'],
+  ['m_chg', 'Multiple changed', 'Multiple targets differ from the generator guess'],
+  ['lost_mult', 'Lost and multiple', 'Both price modifiers on one dot'],
+  ['lost_sum', 'Lost on summon', 'A lost action never halves a summon dot'],
+  ['lost_chg', 'Lost differs', 'Lost flag differs from the lost icon of the half'],
+  ['hex', 'Hex area unusual', 'An area hex dot with no hex count or more than 8'],
+  ['note', 'Has a note', 'A note on the card'],
+  ['session', 'Edited now', 'Edited in this session'],
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const r4 = v => Math.round(v * 10000) / 10000;
+const clamp = v => Math.min(1, Math.max(0, v));
+const halfOf = y => (y < 0.5 ? 't' : 'b');
+const LS = 'havenmap.review.enhancements';
+
+let R = {}, E = {}, ovM = {}, ovD = {}, origM = {}, origD = {}, cards = {}, order = [], shown = [], cur = null, sel = null, adding = false, hs = { m: null, d: null }, saveTimer = 0;
+const active = new Set();
+let anyOf = true;
+
+// ---------- data ----------
+async function load() {
+  const get = async u => { try { const r = await fetch(u, { cache: 'no-store' }); return r.ok ? r.json() : {}; } catch { return {}; } };
+  [R, E, ovM, ovD] = await Promise.all([get('review-data.json'), get('enh-data.json'), get('../../import/enhancement-overrides.json'), get('../../import/enhancement-dot-overrides.json')]);
+  origM = JSON.parse(JSON.stringify(ovM)); origD = JSON.parse(JSON.stringify(ovD));
+  let edits = {};
+  try { const l = JSON.parse(localStorage.getItem(LS) || 'null'); if (l?.dirty) { ovM = l.ovM; ovD = l.ovD; edits = l.edits || {}; $('saved').textContent = 'unsaved changes restored'; } } catch { /* ignore */ }
+  for (const id of Object.keys(R).map(Number).sort((a, b) => a - b)) cards[id] = build(id, edits[id]);
+  order = Object.keys(cards).map(Number);
+  const classes = [...new Set(order.map(id => cards[id].class))].sort(), levels = [...new Set(order.map(id => String(cards[id].lv)))].sort((a, b) => (a === 'X' ? 0 : +a) - (b === 'X' ? 0 : +b));
+  $('fClass').innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option>${esc(c)}</option>`).join('');
+  $('fLevel').innerHTML = '<option value="">Any level</option>' + levels.map(l => `<option>${esc(l)}</option>`).join('');
+  $('fW').innerHTML = '<option value="">Any enhancement</option>' + W_ALL.map(w => `<option value="${w}">${w.replace(/_/g, ' ')}</option>`).join('');
+  $('fShape').innerHTML = '<option value="">Any shape</option>' + SHAPES.map(k => `<option value="${k}">${LABEL[k]}</option>`).join('');
+  const p = new URLSearchParams(location.search);
+  for (const [q, id] of [['class', 'fClass'], ['level', 'fLevel'], ['w', 'fW'], ['shape', 'fShape'], ['status', 'fStatus'], ['fh', 'fFh'], ['q', 'fText']]) if (p.get(q)) $(id).value = p.get(q);
+  for (const c of (p.get('flags') || '').split(',').filter(Boolean)) active.add(c);
+  refilter(Number(p.get('id')) || null);
+}
+
+const dotOf = d => ({ w: d?.w ?? null, g: d?.g ?? null, m: d?.m ? 1 : 0, l: d?.l ? 1 : 0, n: d?.n || 0, u: d?.u ? 1 : 0, ...(d && 'a' in d ? { a: d.a } : {}) });
+function build(id, edit) {
+  const r = R[id], e = E[id] || { slots: [], dots: [], guess: [], code: [], text: '', lost: { t: false, b: false }, fh: null };
+  const mk = e.slots.map((s, i) => ({ x: s.x, y: s.y, k: s.k, ...dotOf(e.dots[i]) }));
+  const c = { id, class: r.class, cls: r.cls, name: r.name, lv: r.lv, pic: r.pic, expected: r.expected, detected: r.detected, e, status: ovM[id]?.status || r.status || '', note: ovM[id]?.note ?? r.note ?? '', touched: false };
+  c.base = JSON.stringify(mk); c.baseStatus = c.status; c.baseNote = c.note;
+  if (edit) { c.mk = edit.mk; c.status = edit.status; c.note = edit.note; c.touched = true; } else c.mk = JSON.parse(c.base);
+  c.flags = flagsOf(c);
+  return c;
+}
+
+// ---------- reading order, as the generators sort ----------
+function sortMk(mk) {
+  const rows = [];
+  for (const m of [...mk].sort((a, b) => a.y - b.y)) { if (rows.length && (m.y - rows[rows.length - 1][0].y) * 1050 < 25) rows[rows.length - 1].push(m); else rows.push([m]); }
+  return rows.flatMap(r => r.sort((a, b) => a.x - b.x));
+}
+
+// ---------- problems ----------
+const dotRules = d => ({ w: d.w, m: d.m, l: d.l, n: d.n, ...('a' in d ? { a: d.a } : {}) });
+function fhRows(c) {
+  if (!c.e.fh) return null;
+  const rows = [];
+  for (const h of ['t', 'b']) {
+    const ours = c.mk.filter(m => halfOf(m.y) === h && m.w !== 'none'), theirs = c.e.fh.theirs?.[h === 't' ? 'top' : 'bottom'] || [];
+    for (let i = 0; i < Math.max(ours.length, theirs.length); i++) rows.push({ h, o: ours[i], t: theirs[i] });
+  }
+  return rows;
+}
+function fhDiff(row) {
+  const out = {};
+  if (!row.o || !row.t) { out.count = true; return out; }
+  if (row.o.k !== fhShape(row.t.kind)) out.shape = true;
+  const w = fhW(row.t.ability);
+  if (w && row.o.k !== 'hex' && row.o.w !== w) out.ability = true;
+  if (row.o.k !== 'hex' && row.o.w !== 'target' && (row.t.multiple === '#true' ? 1 : 0) !== row.o.m) out.mult = true;
+  return out;
+}
+function flagsOf(c) {
+  const fl = [], add = (k, i, msg) => fl.push({ k, i, msg });
+  const sorted = c.mk, lv = c.lv === 'X' ? 1 : Number(c.lv) || 1;
+  void lv;
+  sorted.forEach((d, i) => {
+    if (d.w === 'none') return;
+    const half = halfOf(d.y), summon = String(d.w).startsWith('summon_');
+    if (d.w !== null && !allowedStickers(d.k, MARK_STICKERS, { dot: dotRules(d) }).length) add('nosticker', i, 'Takes no sticker');
+    if (d.u) add('guess', i, 'Guessed, not decided');
+    if (d.w === null) add('nocode', i, 'No dot of the card code fits');
+    if (d.w === 'custom') add('custom', i, 'Custom dot');
+    if (!d.g && d.w !== null && d.w !== 'custom' && d.w !== 'area_hex') add('nogroup', i, 'No ability line');
+    if (d.m && d.u) add('m_guess', i, 'Multiple guessed from text');
+    if (d.m && ODD_MULTI.has(d.w)) add('m_odd', i, `Multiple on ${d.w}`);
+    if (d.w === 'attack' && !d.m && sorted.some(o => o.w === 'area_hex' && halfOf(o.y) === half)) add('m_area', i, 'Attack with an area, not multiple');
+    const g = c.e.guess[i];
+    if (g && c.e.slots.length === sorted.length && g.m !== d.m && g.w === d.w) add('m_chg', i, 'Multiple differs from the guess');
+    if (d.m && d.l) add('lost_mult', i, 'Lost and multiple');
+    if (d.l && summon) add('lost_sum', i, 'Lost on a summon dot');
+    if (d.w !== null && (d.l ? 1 : 0) !== (c.e.lost[half] && !summon ? 1 : 0)) add('lost_chg', i, 'Lost flag differs from the half');
+    if (d.w === 'area_hex' && (!d.n || d.n > 8)) add('hex', i, 'Hex count unusual');
+  });
+  const exp = c.expected, rest = sorted.map(m => m.k);
+  if (exp) {
+    const miss = [];
+    for (const s of exp.shapes) { const w = s === 'plus' ? 'diamondPlus' : s, j = rest.indexOf(w); if (j < 0) miss.push(s); else rest.splice(j, 1); }
+    if (miss.length || rest.length !== exp.hex) add('cnt', -1, `Card code: ${exp.shapes.join(', ') || 'none'} + ${exp.hex} hex; here ${sorted.length}`);
+  }
+  const rows = fhRows(c);
+  if (rows) rows.forEach(r => { const d = fhDiff(r), i = r.o ? sorted.indexOf(r.o) : -1; if (d.count) add('fh_count', i, 'Different number of dots than fh_enhancer'); if (d.shape) add('fh_shape', i, 'Shape differs from fh_enhancer'); if (d.ability) add('fh_ability', i, 'Ability differs from fh_enhancer'); if (d.mult) add('fh_mult', i, 'Multiple differs from fh_enhancer'); });
+  if (c.note) add('note', -1, 'Has a note');
+  if (c.touched) add('session', -1, 'Edited in this session');
+  return fl;
+}
+const hasFlag = (c, k) => c.flags.some(f => f.k === k);
+const probCount = c => new Set(c.flags.filter(f => !['note', 'session'].includes(f.k)).map(f => f.k + f.i)).size;
+
+// ---------- filter and list ----------
+function refilter(keep) {
+  const q = $('fText').value.trim().toLowerCase(), cl = $('fClass').value, lv = $('fLevel').value, w = $('fW').value, sh = $('fShape').value, st = $('fStatus').value, fh = $('fFh').value, so = $('fSort').value;
+  shown = order.map(id => cards[id]).filter(c => {
+    if (cl && c.class !== cl) return false;
+    if (lv && String(c.lv) !== lv) return false;
+    if (w && !c.mk.some(d => d.w === w)) return false;
+    if (sh && !c.mk.some(d => d.k === sh)) return false;
+    if (st === 'unconf' && c.status === 'confirmed') return false;
+    if (st === 'confirmed' && c.status !== 'confirmed') return false;
+    if (st === 'session' && !c.touched) return false;
+    if (st === 'undecided' && !c.mk.some(d => d.u)) return false;
+    if (st === 'nomark' && c.mk.length) return false;
+    if (fh === 'in' && !c.e.fh) return false;
+    if (fh === 'not' && c.e.fh) return false;
+    if (['theirs', 'ours', 'other'].includes(fh) && c.e.fh?.decision !== fh) return false;
+    if (q) { const hay = `${c.name} ${c.class} ${c.id} ${c.e.text} ${c.note}`.toLowerCase(); if (!q.split(/\s+/).every(t => (t.startsWith('id:') ? String(c.id) === t.slice(3) : hay.includes(t)))) return false; }
+    if (active.size) { const hit = [...active].map(k => hasFlag(c, k)); if (anyOf ? !hit.some(Boolean) : !hit.every(Boolean)) return false; }
+    return true;
+  });
+  if (so === 'name') shown.sort((a, b) => a.class.localeCompare(b.class) || a.name.localeCompare(b.name) || String(a.lv).localeCompare(String(b.lv)));
+  if (so === 'prob') shown.sort((a, b) => probCount(b) - probCount(a) || a.id - b.id);
+  $('stat').textContent = `${shown.length} of ${order.length} cards`;
+  renderChips(); renderList();
+  const k = keep ?? cur?.id;
+  if (k && shown.some(c => c.id === k)) openCard(k); else if (shown.length) openCard(shown[0].id); else { cur = null; renderStage(); renderSide(); }
+}
+function renderChips() {
+  const counts = Object.fromEntries(CHIPS.map(c => [c[0], 0]));
+  for (const c of Object.values(cards)) for (const k of new Set(c.flags.map(f => f.k))) counts[k]++;
+  $('chips').innerHTML = '<span class="stat">Problems</span>' + CHIPS.map(([k, label, tip]) => `<button type="button" class="fc${active.has(k) ? ' on' : ''}" data-f="${k}" title="${esc(tip)}">${esc(label)}<span class="n">${counts[k]}</span></button>`).join('')
+    + `<button type="button" class="fc" id="bMode" title="Cards that match any chip, or every chip">${anyOf ? 'any of' : 'all of'}</button>`;
+}
+function renderList() {
+  $('list').innerHTML = shown.map(c => {
+    const n = probCount(c), chip = c.status === 'confirmed' ? '<span class="chip ok">c</span>' : c.touched ? '<span class="chip gold">e</span>' : n ? `<span class="chip bad">${n}</span>` : '<span class="chip">-</span>';
+    const fh = c.e.fh ? `<span class="chip info" title="fh_enhancer ${esc(c.e.fh.decision)}">${esc(c.e.fh.decision[0])}</span>` : '';
+    return `<div class="row${c.id === cur?.id ? ' cur' : ''}" data-id="${c.id}">${chip}<span class="nm">${esc(c.name)}</span>${fh}<span class="cl">${esc(c.cls)} ${esc(c.lv)}</span></div>`;
+  }).join('');
+}
+function updateRow(c) {
+  const row = $('list').querySelector(`.row[data-id="${c.id}"]`); if (!row) return;
+  const n = probCount(c), chip = row.querySelector('.chip');
+  if (c.status === 'confirmed') { chip.className = 'chip ok'; chip.textContent = 'c'; } else if (c.touched) { chip.className = 'chip gold'; chip.textContent = 'e'; } else { chip.className = n ? 'chip bad' : 'chip'; chip.textContent = n || '-'; }
+}
+
+// ---------- stage ----------
+function openCard(id) {
+  cur = cards[id]; sel = null; adding = false;
+  renderList(); renderStage(); renderSide();
+  $('list').querySelector('.row.cur')?.scrollIntoView({ block: 'nearest' });
+}
+function renderStage() {
+  const st = $('stage');
+  if (!cur) { st.innerHTML = ''; st.dataset.id = ''; return; }
+  if (st.dataset.id !== String(cur.id)) { st.dataset.id = cur.id; st.innerHTML = `<img alt="" src="../../${cur.pic}"><div class="mk-layer"></div>`; st.querySelector('img').onerror = e => { e.target.remove(); st.insertAdjacentHTML('afterbegin', '<div class="none">No picture</div>'); }; }
+  st.classList.toggle('add', adding);
+  const bad = new Set(cur.flags.filter(f => f.i >= 0 && !['note', 'session', 'guess'].includes(f.k)).map(f => f.i));
+  st.querySelector('.mk-layer').innerHTML = cur.mk.map((m, i) => `<div class="mk${m === sel ? ' sel' : ''}${m.u ? ' guess' : ''}${bad.has(i) ? ' prob' : ''}" data-i="${i}" style="left:${m.x * 100}%;top:${m.y * 100}%">${svg(m.k)}<span class="n">${i + 1} ${esc(dLabel(m))}</span></div>`).join('');
+}
+const dLabel = d => (d.w === null ? '?' : d.w === 'none' ? 'stray' : d.w.replace('summon_', 's.')) + (d.n ? ` ${d.n}` : '') + (d.m ? ' x' : '') + (d.l ? ' L' : '');
+
+// ---------- side panel ----------
+function priceRow(d) {
+  if (!d || d.w === null || d.w === 'none') return '';
+  const lv = cur.lv === 'X' ? 1 : Number(cur.lv) || 1, dot = dotRules(d);
+  const opts = allowedStickers(d.k, MARK_STICKERS, { dot });
+  if (!opts.length) return '<div class="bad">Takes no sticker</div>';
+  return `<div class="cost">${opts.map(k => { const r = enhancementCost(k, dot, { level: lv, existing: 0 }); return `<span>${k === 'plus_one' ? '+1' : k.replace(/_/g, ' ')} <b>${r.cost ?? '?'}</b></span>`; }).join('')}</div>`;
+}
+function fhTable() {
+  const rows = fhRows(cur);
+  if (!rows) return '';
+  const ord = cur.mk;
+  const body = rows.map((r, n) => {
+    const d = fhDiff(r), t = r.t, o = r.o, ow = o ? dLabel(o) : '-', i = o ? ord.indexOf(o) : -1;
+    return `<tr><td>${r.h === 't' ? 'top' : 'bottom'}</td><td class="${d.shape || d.count ? 'd' : ''}">${o ? esc(o.k) : '-'}</td><td class="${d.ability || d.mult ? 'd' : ''}">${esc(ow)}</td>`
+      + `<td class="${d.shape || d.count ? 'd' : ''}">${t ? esc(t.kind) : '-'}</td><td class="${d.ability || d.mult ? 'd' : ''}">${t ? esc((t.ability && t.ability !== '#null' ? t.ability : '') + (t.multiple === '#true' ? ' x' : '') + (t['number-of-hexes'] ? ' ' + t['number-of-hexes'] : '')) : '-'}</td>`
+      + `<td>${t && o ? `<button type="button" data-take="${i}" data-n="${n}" title="Set shape, ability and multiple from fh_enhancer">Take</button>` : ''}</td></tr>`;
+  }).join('');
+  return `<div class="sec"><h4>fh_enhancer, ${esc(cur.e.fh.decision)}${cur.e.fh.kinds?.length ? ', ' + esc(cur.e.fh.kinds.join(', ')) : ''}</h4>${cur.e.fh.note ? `<div class="muted">${esc(cur.e.fh.note)}</div>` : ''}<table><tr><th></th><th>Shape</th><th>Here</th><th>Theirs</th><th></th><th></th></tr>${body}</table></div>`;
+}
+function renderSide() {
+  const side = $('side');
+  if (!cur) { side.innerHTML = '<div class="muted">No cards</div>'; return; }
+  const c = cur, d = sel, i = d ? c.mk.indexOf(d) : -1;
+  const byI = {}; for (const f of c.flags) if (f.i >= 0) (byI[f.i] = byI[f.i] || []).push(f);
+  const flagList = c.flags.filter(f => !['note', 'session'].includes(f.k));
+  const gs = [...new Set([...c.e.code.map(x => x.g), ...c.mk.map(m => m.g)].filter(Boolean))].sort();
+  const gName = g => `${g} ${g[0] === 't' ? 'top' : 'bottom'}: ${[...new Set([...c.e.code.filter(x => x.g === g).map(x => x.w), ...c.mk.filter(x => x.g === g).map(x => x.w)].filter(Boolean))].join(', ')}`;
+  const wBtn = ([w, k]) => `<button type="button" data-w="${w}" class="${d?.w === w ? 'on' : ''}"><kbd>${k}</kbd>${w}</button>`;
+  side.innerHTML = `
+    <div><h2>${esc(c.name)}</h2><div class="muted">${esc(c.class)}, level ${esc(c.lv)}, id ${c.id}${c.status ? ', ' + esc(c.status) : ''}</div></div>
+    <div class="sec"><h4>Card code</h4><div class="muted">${esc(c.e.text || 'no card code')}</div>
+      <div class="muted" style="margin-top:4px">Dots: ${c.e.code.map(x => `${esc(x.shape)} ${esc(x.w)}${x.m ? ' x' : ''}`).join(', ') || 'none'}${c.expected ? ` (picture: ${esc(c.expected.shapes.join(', ') || 'none')}${c.expected.hex ? ' + ' + c.expected.hex + ' hex' : ''})` : ''}</div></div>
+    ${flagList.length ? `<div class="sec"><h4>Problems</h4>${flagList.map(f => `<div class="frow" data-sel="${f.i}"><span class="chip bad">${f.i >= 0 ? f.i + 1 : '-'}</span><span>${esc(f.msg)}</span></div>`).join('')}</div>` : ''}
+    ${fhTable()}
+    <div class="sec"><h4>Dots of this card</h4>${c.mk.map((m, j) => `<div class="drow${m === d ? ' sel' : ''}" data-sel="${j}"><span class="i">${j + 1}</span><span class="s">${esc(m.k)}, ${halfOf(m.y) === 't' ? 'top' : 'bottom'}: ${esc(dLabel(m))}</span>${m.u ? '<span class="chip warn">?</span>' : ''}${byI[j]?.some(f => !['note', 'session', 'guess'].includes(f.k)) ? '<span class="chip bad">!</span>' : ''}</div>`).join('') || '<div class="muted">No markers</div>'}
+      <div class="btns" style="margin-top:6px"><button type="button" id="bAdd" class="${adding ? 'primary' : ''}" title="Click the picture to place a marker (key A)">Add marker</button><button type="button" id="bDel"${d ? '' : ' disabled'} title="Delete key">Delete</button></div></div>
+    ${d ? `
+    <div class="sec"><h4>Marker ${i + 1}</h4><div class="grid">${SHAPES.map((k, j) => `<button type="button" data-k="${k}" class="${d.k === k ? 'on' : ''}">${svg(k)}${LABEL[k]}<kbd>${j + 1}</kbd></button>`).join('')}</div></div>
+    <div class="sec"><h4>What it enhances</h4><div class="grid">${ABILITY.map(wBtn).join('')}</div>
+      <div class="grid" style="margin-top:4px">${SUMMON.map(w => `<button type="button" data-w="${w}" class="${d.w === w ? 'on' : ''}">${w.replace('_', ' ')}</button>`).join('')}</div>
+      <div class="grid" style="margin-top:4px"><button type="button" data-w="area_hex" class="${d.w === 'area_hex' ? 'on' : ''}">area hex</button><input type="number" id="nHex" min="1" max="30" value="${d.n || ''}" placeholder="hexes" style="width:84px"><button type="button" data-w="custom" class="${d.w === 'custom' ? 'on' : ''}">custom</button><button type="button" data-w="none" class="${d.w === 'none' ? 'on' : ''}">stray</button></div></div>
+    <div class="sec"><h4>+1 priced as</h4><select id="aSel"><option value="">Default</option><option value="none">No +1</option>${['attack', 'move', 'heal', 'range', 'target', 'push', 'pull', 'pierce', 'shield', 'retaliate', 'teleport', 'shadow_move', 'summon_health', 'summon_move', 'summon_attack', 'summon_range'].map(a => `<option value="${a}">${a.replace(/_/g, ' ')}</option>`).join('')}</select></div>
+    <div class="sec"><h4>Ability line</h4><select id="gSel"><option value="">None</option>${gs.map(g => `<option value="${g}">${esc(gName(g))}</option>`).join('')}</select></div>
+    <div class="sec"><div class="tog"><label><input type="checkbox" id="tM"${d.m ? ' checked' : ''}> Multiple targets <kbd>G</kbd></label><label><input type="checkbox" id="tL"${d.l ? ' checked' : ''}> Lost action <kbd>O</kbd></label></div></div>
+    <div class="sec"><h4>Prices at level ${esc(c.lv)}</h4>${priceRow(d)}${c.e.guess[i] && c.e.guess.length === c.mk.length ? `<div class="muted" style="margin-top:4px">Guess: ${esc(dLabel(c.e.guess[i]))}</div>` : ''}</div>` : ''}
+    <div class="sec"><h4>Note</h4><textarea id="note">${esc(c.note)}</textarea></div>
+    <div class="btns"><button type="button" class="primary" id="bOk">Confirm</button><button type="button" id="bRevert"${c.touched ? '' : ' disabled'} title="Discard the unsaved changes of this card">Revert</button><button type="button" id="bPrev">Prev</button><button type="button" id="bNext">Next</button></div>`;
+  if (d) { const a = $('aSel'), g = $('gSel'); if (a) a.value = 'a' in d ? (d.a === null ? 'none' : d.a) : ''; if (g) g.value = d.g || ''; }
+}
+
+// ---------- editing ----------
+function afterEdit(rerender = true) {
+  cur.touched = true;
+  cur.mk = sortMk(cur.mk);
+  cur.flags = flagsOf(cur);
+  sync(cur);
+  updateRow(cur);
+  if (rerender) { renderStage(); renderSide(); }
+}
+function setW(w) {
+  const d = sel; if (!d) return;
+  if (w === 'area_hex') { const n = Number($('nHex')?.value) || d.n || 0; if (!n) { $('nHex')?.focus(); d.w = 'area_hex'; d.u = 0; afterEdit(); return; } d.n = n; } else d.n = 0;
+  d.w = w; d.u = 0;
+  if (w === 'none' || w.startsWith('summon_')) d.l = 0;
+  if (w === 'none') d.m = 0;
+  if (w === 'target') d.m = 0;
+  afterEdit();
+}
+function addMarker(x, y) {
+  const m = { x: r4(x), y: r4(y), k: 'square', w: null, g: null, m: 0, l: 0, n: 0, u: 1 };
+  cur.mk.push(m); sel = m; adding = false; afterEdit();
+}
+function delMarker() { if (!sel) return; cur.mk.splice(cur.mk.indexOf(sel), 1); sel = null; afterEdit(); }
+function take(i, n) {
+  const rows = fhRows(cur), t = rows[n]?.t, d = cur.mk[i]; if (!t || !d) return;
+  d.k = fhShape(t.kind);
+  const w = fhW(t.ability);
+  if (d.k === 'hex') d.w = 'area_hex'; else if (w) { d.w = w; d.n = 0; }
+  if (d.k !== 'hex' && d.w !== 'target') d.m = t.multiple === '#true' ? 1 : 0;
+  d.u = 0; sel = d; afterEdit();
+}
+
+// ---------- the two override files ----------
+const dotKeys = ['w', 'm', 'l', 'g', 'n', 'a'];
+const same = (a, b) => dotKeys.every(k => (a?.[k] ?? null) === (b?.[k] ?? null) || (k === 'n' && !a?.n && !b?.n) || ((k === 'm' || k === 'l') && !a?.[k] === !b?.[k]));
+function sync(c) {
+  const base = JSON.parse(c.base), sorted = c.mk, id = c.id;
+  const markersChanged = sorted.length !== base.length || sorted.some((m, i) => m.k !== base[i].k || m.x !== base[i].x || m.y !== base[i].y);
+  const structure = sorted.length === base.length && sorted.every((m, i) => m.k === base[i].k);
+  if (markersChanged || ovM[id] || c.status !== c.baseStatus || c.note !== c.baseNote) {
+    ovM[id] = { status: c.status === 'confirmed' ? 'confirmed' : 'edited', markers: sorted.map(m => ({ x: r4(m.x), y: r4(m.y), k: m.k })) };
+    if (c.note) ovM[id].note = c.note;
+  }
+  const patches = {};
+  sorted.forEach((d, i) => {
+    if (d.w === null) return;
+    const g = structure ? c.e.guess[i] : null;
+    if (!g || !same(d, g) || (g.u && !d.u)) {
+      patches[i] = { w: d.w, m: d.m, l: d.l, ...(d.g ? { g: d.g } : {}), ...(d.n ? { n: d.n } : {}), ...('a' in d ? { a: d.a } : {}) };
+    }
+  });
+  if (Object.keys(patches).length) ovD[id] = patches; else delete ovD[id];
+  persist();
+}
+function persist() {
+  $('saved').textContent = 'unsaved';
+  const edits = {}; for (const c of Object.values(cards)) if (c.touched) edits[c.id] = { mk: c.mk, status: c.status, note: c.note };
+  try { localStorage.setItem(LS, JSON.stringify({ dirty: true, ovM, ovD, edits })); } catch { /* ignore */ }
+  clearTimeout(saveTimer); saveTimer = setTimeout(writeFiles, 400);
+}
+async function writeFile(h, data) { const w = await h.createWritable(); await w.write(JSON.stringify(data, null, 1) + '\n'); await w.close(); }
+async function writeFiles() {
+  if (!hs.m && !hs.d) return;
+  try {
+    if (hs.m) await writeFile(hs.m, ovM);
+    if (hs.d) await writeFile(hs.d, ovD);
+    $('saved').textContent = hs.m && hs.d ? 'saved to both files' : hs.m ? 'saved markers, dots not linked' : 'saved dots, markers not linked';
+  } catch (e) { $('saved').textContent = 'write failed: ' + e.message; }
+}
+function download(name, data) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1) + '\n'], { type: 'application/json' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+async function link(which, btn) {
+  if (!window.showOpenFilePicker) { $('saved').textContent = 'this browser cannot write files, use Download'; return; }
+  try { [hs[which]] = await window.showOpenFilePicker({ types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] }); btn.textContent = 'Linked'; await writeFiles(); } catch { /* cancelled */ }
+}
+
+function step(dx) { if (!shown.length) return; const i = shown.findIndex(c => c.id === cur?.id); openCard(shown[(i + dx + shown.length) % shown.length].id); }
+
+// ---------- events ----------
+for (const id of ['fClass', 'fLevel', 'fW', 'fShape', 'fStatus', 'fFh', 'fSort']) $(id).addEventListener('change', () => refilter());
+$('fText').addEventListener('input', () => refilter());
+$('bClear').addEventListener('click', () => { for (const id of ['fText', 'fClass', 'fLevel', 'fW', 'fShape', 'fStatus', 'fFh']) $(id).value = ''; active.clear(); refilter(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'bMode') anyOf = !anyOf; else { const k = b.dataset.f; if (active.has(k)) active.delete(k); else active.add(k); }
+  refilter();
+});
+$('list').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) openCard(Number(r.dataset.id)); });
+$('bDown').addEventListener('click', () => { download('enhancement-overrides.json', ovM); setTimeout(() => download('enhancement-dot-overrides.json', ovD), 300); });
+$('bLinkM').addEventListener('click', () => link('m', $('bLinkM')));
+$('bLinkD').addEventListener('click', () => link('d', $('bLinkD')));
+
+const stage = $('stage');
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (!cur) return;
+  const mk = e.target.closest('.mk'), rect = stage.getBoundingClientRect();
+  if (mk) { sel = cur.mk[Number(mk.dataset.i)]; drag = { m: sel, moved: false }; stage.setPointerCapture(e.pointerId); renderStage(); renderSide(); e.preventDefault(); return; }
+  if (adding) { addMarker(clamp((e.clientX - rect.left) / rect.width), clamp((e.clientY - rect.top) / rect.height)); return; }
+  sel = null; renderStage(); renderSide();
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const rect = stage.getBoundingClientRect(), m = drag.m;
+  m.x = r4(clamp((e.clientX - rect.left) / rect.width)); m.y = r4(clamp((e.clientY - rect.top) / rect.height)); drag.moved = true;
+  const el = stage.querySelector(`.mk[data-i="${cur.mk.indexOf(m)}"]`); if (el) { el.style.left = m.x * 100 + '%'; el.style.top = m.y * 100 + '%'; }
+});
+const endDrag = () => { const d = drag; drag = null; if (d?.moved) afterEdit(); };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+
+$('side').addEventListener('click', e => {
+  const t = e.target.closest('button'), row = e.target.closest('[data-sel]');
+  if (t?.dataset.w) { setW(t.dataset.w); return; }
+  if (t?.dataset.k && sel) { sel.k = t.dataset.k; afterEdit(); return; }
+  if (t?.dataset.take != null) { take(Number(t.dataset.take), Number(t.dataset.n)); return; }
+  if (t?.id === 'bAdd') { adding = !adding; renderStage(); renderSide(); return; }
+  if (t?.id === 'bDel') { delMarker(); return; }
+  if (t?.id === 'bOk') { cur.status = 'confirmed'; for (const m of cur.mk) if (m.w !== null) m.u = 0; afterEdit(); const pos = shown.findIndex(c => c.id === cur.id); refilter(); if (shown.length) openCard(shown[Math.min(pos, shown.length - 1)].id); return; }
+  if (t?.id === 'bRevert') { const c = cur; c.mk = JSON.parse(c.base); c.status = c.baseStatus; c.note = c.baseNote; c.touched = false; c.flags = flagsOf(c); for (const [o, orig] of [[ovM, origM], [ovD, origD]]) { if (orig[c.id]) o[c.id] = JSON.parse(JSON.stringify(orig[c.id])); else delete o[c.id]; } sel = null; persist(); updateRow(c); renderStage(); renderSide(); return; }
+  if (t?.id === 'bPrev') { step(-1); return; }
+  if (t?.id === 'bNext') { step(1); return; }
+  if (row && !t) { const j = Number(row.dataset.sel); sel = j >= 0 ? cur.mk[j] : sel; renderStage(); renderSide(); }
+});
+$('side').addEventListener('change', e => {
+  if (!sel) return;
+  if (e.target.id === 'tM') { sel.m = e.target.checked ? 1 : 0; sel.u = 0; afterEdit(); }
+  if (e.target.id === 'tL') { sel.l = e.target.checked ? 1 : 0; sel.u = 0; afterEdit(); }
+  if (e.target.id === 'gSel') { sel.g = e.target.value || null; sel.u = 0; afterEdit(); }
+  if (e.target.id === 'aSel') { const v = e.target.value; if (v === '') delete sel.a; else sel.a = v === 'none' ? null : v; sel.u = 0; afterEdit(); }
+  if (e.target.id === 'nHex') { sel.n = Number(e.target.value) || 0; if (sel.w === 'area_hex') { sel.u = 0; afterEdit(); } }
+});
+$('side').addEventListener('input', e => { if (e.target.id === 'note' && cur) { cur.note = e.target.value; cur.touched = true; cur.flags = flagsOf(cur); sync(cur); updateRow(cur); } });
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey || !cur) return;
+  const k = e.key.toLowerCase();
+  if (SHAPE_KEY[e.key]) { if (sel) { sel.k = SHAPE_KEY[e.key]; afterEdit(); } return; }
+  if (k === 'delete' || k === 'backspace') { delMarker(); e.preventDefault(); return; }
+  if (k === 'escape') { adding = false; sel = null; renderStage(); renderSide(); return; }
+  if (k === 'tab') { const n = cur.mk.length; if (n) { const i = sel ? cur.mk.indexOf(sel) : -1; sel = cur.mk[(i + (e.shiftKey ? -1 : 1) + n) % n]; renderStage(); renderSide(); } e.preventDefault(); return; }
+  if (e.key.startsWith('Arrow') && sel) {
+    const d = e.shiftKey ? 0.005 : 0.0013;
+    if (k === 'arrowleft') sel.x = r4(clamp(sel.x - d)); if (k === 'arrowright') sel.x = r4(clamp(sel.x + d)); if (k === 'arrowup') sel.y = r4(clamp(sel.y - d)); if (k === 'arrowdown') sel.y = r4(clamp(sel.y + d));
+    afterEdit(); e.preventDefault(); return;
+  }
+  if (k === 'a' && !sel) { adding = !adding; renderStage(); renderSide(); return; }
+  if (sel && W_KEY[k]) { setW(W_KEY[k]); return; }
+  if (sel && k === 'g') { sel.m = sel.m ? 0 : 1; sel.u = 0; afterEdit(); return; }
+  if (sel && k === 'o') { sel.l = sel.l ? 0 : 1; sel.u = 0; afterEdit(); return; }
+  if (k === 'enter') { $('bOk')?.click(); return; }
+  if (k === ']' || k === 'j') step(1);
+  if (k === '[' || k === 'k') step(-1);
+});
+
+load();
+</script>
+</body>
+</html>

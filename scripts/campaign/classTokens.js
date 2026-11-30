@@ -36,6 +36,6 @@ export const MARKER_TOKENS = {
 };
 export const markerTokens = cls => MARKER_TOKENS[String(cls || '').toLowerCase().replace(/[ _.]/g, '')] || [];   // H.I.V.E. -> hive
 export const MARK_STICKERS = ['plus_one', 'hex_attack', 'air', 'earth', 'fire', 'ice', 'light', 'dark', 'wild', 'bless', 'curse', 'poison', 'wound', 'muddle',
-  'immobilize', 'stun', 'disarm', 'jump', 'strengthen', 'ward'];
+  'immobilize', 'disarm', 'jump', 'strengthen', 'ward'];
 export const stickerImage = name => imageFile('images/common/enhancement_stickers/' + name, '../');
 export const markLabel = k => (k === 'plus_one' ? '+1' : k === 'hex_attack' ? 'Hex attack' : k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()));

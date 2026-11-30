@@ -51,4 +51,4 @@ export function dotChoices(key, slot, markers, aspect, { level = 1, jotl = false
 }
 
 // A short name of what a dot enhances, for the popover.
-export const dotName = dot => (!dot || dot.w === null ? 'no card code match' : dot.w === 'area_hex' ? 'area hex' : dot.w === 'custom' ? 'other' : String(dot.w).replace(/_/g, ' '));
+export const dotName = dot => (!dot || dot.w === null ? 'no card code match' : dot.w === 'area_hex' ? 'area hex' : dot.w === 'custom' ? (dot.a ? String(dot.a).replace(/_/g, ' ') : 'other') : String(dot.w).replace(/_/g, ' '));

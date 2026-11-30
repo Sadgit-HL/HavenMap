@@ -10,19 +10,18 @@
 
 // Sticker categories (the sticker names of MARK_STICKERS in classTokens.js)
 export const ELEMENTS = ['air', 'earth', 'fire', 'ice', 'light', 'dark', 'wild'];
-export const NEGATIVE = ['poison', 'wound', 'muddle', 'immobilize', 'stun', 'disarm', 'curse'];
+export const NEGATIVE = ['poison', 'wound', 'muddle', 'immobilize', 'disarm', 'curse'];
 export const POSITIVE = ['bless', 'strengthen', 'ward'];                     // safeguard and regenerate cannot be enhanced in Gloomhaven 2nd edition (owner, 2026-11-28)
 const SQUARE = ['plus_one', 'jump'];                                      // square stickers: +1, and jump on a non-summon move
 
 // Base cost in gold of a +1 sticker by what the dot enhances (rules appendix D)
 export const PLUS_ONE_COST = {
   move: 30, attack: 50, range: 30, target: 75, shield: 80, retaliate: 60, pierce: 30, heal: 30, push: 30, pull: 20, teleport: 50,
-  summon_health: 40, summon_move: 60, summon_attack: 100, summon_range: 50,
+  shadow_move: 30, summon_health: 40, summon_move: 60, summon_attack: 100, summon_range: 50,
 };
-// Base cost of the other stickers. null: the rules list no price (the owner enters it)
+// Base cost of the other stickers (stun cannot be enhanced in GH2 and has no entry)
 export const STICKER_COST = {
   jump: 60, ward: 75, strengthen: 100, bless: 75, wound: 75, poison: 50, immobilize: 150, muddle: 40, curse: 150, disarm: 150,
-  stun: null,
   air: 100, earth: 100, fire: 100, ice: 100, light: 100, dark: 100, wild: 150,
 };
 // The ability a +1 sticker on a dot is priced as.
