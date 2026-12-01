@@ -1381,6 +1381,8 @@ function renderModal() {
   const f = modalFocus && [...modalRoot.querySelectorAll('[data-sp]')].find(x => x.dataset.sp === modalFocus);
   (f || modalRoot.querySelector('[data-sp]'))?.focus();
 }
+// Closes the playmat modal; the card sticker editor opened from the deck modal goes back to it.
+function closePm() { const back = pm.modal === 'cardmk' ? pm.mkBack : null; pm.mkBack = null; pm.modal = back || null; pm.amZoom = null; }
 function closeModal() { traitModal = null; modalFocus = ''; renderModal(); }
 modalRoot.addEventListener('click', e => { if (e.target.id === 'traitModal' || e.target.closest('[data-tm-close]')) closeModal(); });
 modalRoot.addEventListener('change', e => {
@@ -1927,6 +1929,8 @@ The card goes back to the shop and ${price} gold is added to ${c.name}.`, ok: 'S
 // Deck modal: tabs, card pool picks and undo, the level stepper, the hand selection and its confirmation.
 function deckClick(e, c) {
   const t = e.target, q = sel => t.closest?.(sel);
+  const en = q('[data-cenh]');                                                                          // Enhance on a pool card: the card's sticker editor, back to this modal when it closes (the hand selection and the scenario stay as they are)
+  if (en) { openMarkers(`c:${en.dataset.cenh}`, null, 'deck'); return true; }
   const cs = q('[data-cstate]') || q('.mmodal .pcard[data-s]')?.querySelector('[data-cstate]');   // the state badge of a card (Locked, Unlocked, Hand), or the card itself
   if (cs) {
     const id = Number(cs.dataset.cstate), lv = cardLevel(id), owned = ownedCards(c).includes(id), hs = [...new Set(pm.hsel[c.id] || [])].filter(x => ownedCards(c).includes(x)), limit = handLimit(c), picked = lv >= 2 && lv < 99;
@@ -2470,7 +2474,7 @@ registerMenu({
   title: el => el.title || 'Attack modifier card',
   actions: el => { const z = el.querySelector('[data-amzoom]'); return [{ label: 'Zoom', disabled: !z, run: () => { pm.amZoom = z.dataset.amzoom; render(); } }]; },
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && pm.modal) { pm.modal = null; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pm.modal) { closePm(); render(); } });
 main.addEventListener('change', e => {
   if (e.target.matches?.('[data-histkind]')) { pm.histKind = e.target.value; render(); }
   else if (e.target.matches?.('[data-supto]')) { pm.supTo = e.target.value; render(); }
@@ -2605,8 +2609,8 @@ const mkChar = () => (pm.modal === 'cardmk' && pm.mkOwner ? record?.chars.find(x
 // The marker key of the card in the editor: 'c:<id>', 'i:<id>' for an item, 'i:<id>b' while the item shows its back (the markers belong to the side that shows).
 const itemMarkKey = (ch, id) => { const it = ch?.items.find(x => String(x.id) === String(id)); return `i:${id}${it?.f && itemBackUrl(itemById.get(it.id)) ? 'b' : ''}`; };
 const mkKeyNow = () => (pm.modal === 'item' ? itemMarkKey(mkChar(), pm.itemId) : pm.modal === 'cardmk' ? pm.mkKey : null);
-function openMarkers(key, owner = null) {
-  pm.sheet = null; pm.mkIdx = -1; pm.mkOwner = owner;
+function openMarkers(key, owner = null, back = null) {
+  pm.sheet = null; pm.mkIdx = -1; pm.mkOwner = owner; pm.mkBack = back;
   if (key.startsWith('i:')) { pm.itemId = key.slice(2); pm.modal = 'item'; } else { pm.mkKey = key; pm.modal = 'cardmk'; }
   render();
 }
@@ -3069,7 +3073,7 @@ main.addEventListener('click', e => {
     pm.sheet = null; pm.modal = 'deck'; pm.hsel[dc.id] = [...new Set(dc.deck)]; pm.hsArmed = false;
     render(); return;
   }
-  if (e.target.closest?.('[data-modalclose]') || e.target.matches?.('.pm .mmodal')) { pm.modal = null; pm.amZoom = null; render(); return; }
+  if (e.target.closest?.('[data-modalclose]') || e.target.matches?.('.pm .mmodal')) { closePm(); render(); return; }
   const dch = pmChar();
   if (dch && (deckClick(e, dch) || itemClick(e, dch))) return;
   const pc = e.target.closest?.('[data-perkchk]');
