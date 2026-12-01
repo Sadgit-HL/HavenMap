@@ -78,7 +78,19 @@ export const CONDITIONS = [
   { id: 20, title: 'Wound' },
   { id: 21, title: 'Doom' },
   { id: 22, title: 'Plague' },
+  { id: 23, title: 'Spellweaver' },
+  { id: 24, title: 'Berserker' },
+  { id: 25, title: 'Demolitionist' },
+  { id: 26, title: 'Nightshroud' },
+  { id: 27, title: 'Sawbones' },
+  { id: 28, title: 'Silent Knife' },
+  { id: 29, title: 'Mindthief' },
+  { id: 30, title: 'Soothsinger' },
+  { id: 31, title: 'Trapper' },
 ];
+// The picture of a condition (key for imageFile). These three classes have no condition icon, their class token picture is used.
+const TOKEN_ICON = new Set(['mindthief', 'soothsinger', 'trapper']);
+export const conditionIconKey = title => { const k = String(title).toLowerCase().replace(/ /g, '_'); return `images/common/${TOKEN_ICON.has(k) ? 'mercenary_tokens' : 'conditions'}/${k}`; };
 
 export const MERCENARY_ROWS = [
   { id:  1, title: 'Anaphi', source: 'Mercenary Pack' },

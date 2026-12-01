@@ -2,7 +2,7 @@ import { imageFile } from './images.js';
 // SVG rendering engine — reads from state, redraws all layers.
 
 import { hexCenter, imagePos, buildGridPath, colLabel, footprintHexes, COLS, ROWS, HEX_W, HEX_H } from './hex.js';
-import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS } from './data.js';
+import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS, conditionIconKey } from './data.js';
 import { state } from './state.js';
 import { uiState } from './uiState.js';
 import { displayCurrentHp, displayMaxHp } from './hp.js';
@@ -266,7 +266,7 @@ function svgConditions(conditions, col, row) {
     const iconX      = borderX - size * 0.9;
 
     const img = document.createElementNS(SVG_NS, 'image');
-    img.setAttribute('href', `${imageFile(`images/common/conditions/${cond.toLowerCase().replace(/ /g, '_')}`, '')}`);
+    img.setAttribute('href', `${imageFile(conditionIconKey(cond), '')}`);
     img.setAttribute('x', iconX);
     img.setAttribute('y', iconY);
     img.setAttribute('width', size);

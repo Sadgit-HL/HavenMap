@@ -10,7 +10,7 @@ import {
 } from './uiState.js';
 import { state, patch, subscribe, withoutAm } from './state.js';
 import { getShareMode, setShareMode, SHARE_MODES } from './share.js';
-import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS, CONDITIONS, GAME_ID, GAME_REGISTRY, getMonsterStats, getMonsterCount, generateStandeeNum, generateTokenNum } from './data.js';
+import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS, CONDITIONS, conditionIconKey, GAME_ID, GAME_REGISTRY, getMonsterStats, getMonsterCount, generateStandeeNum, generateTokenNum } from './data.js';
 import { colLabel, footprintHexes, hexCenter } from './hex.js';
 import { centerBoardPoint, getWheelMode, setWheelMode } from './controls.js';
 import { displayCurrentHp, displayMaxHp } from './hp.js';
@@ -1499,5 +1499,5 @@ function summonByMercenary(mercenary) {
 function hint(text) { return `<div class="sp-hint">${text}</div>`; }
 
 function condImg(name) {
-  return `${imageFile(`images/common/conditions/${name.toLowerCase().replace(/ /g, '_')}`, '')}`;
+  return `${imageFile(conditionIconKey(name), '')}`;
 }
