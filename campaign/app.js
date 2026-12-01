@@ -961,7 +961,7 @@ const pmState = c => ({
   lentCards: lentCardCount(record, c),
   rx: rxHeld(record.chars, c.id).map(e => { const o = record.chars.find(x => x.id === e.owner); return { ...e, ownerName: o?.name || '', mk: o?.mk?.[`c:${e.card}`] }; }),      // prescriptions given to this character
   deck: pm.modal === 'deck' ? { cards: CARDS.filter(k => k.cls === classByName(c.cls)?.i && !isSupplyCard(k.id)).sort((a, b) => cardLevel(a.id) - cardLevel(b.id) || (a.ini ?? 1e9) - (b.ini ?? 1e9)), hsel: pm.hsel[c.id] || [], armed: pm.hsArmed } : null,
-  amd: pm.modal === 'amd' || pm.modal === 'amdpile' ? drawState(c, c.amd) : null, hview: pm.hview, amEdit: pm.amEdit, amv: pm.hview === 'amd' || pm.ptab === 'amd' ? drawState(c, c.amd) : null, amZoom: pm.modal === 'amd' ? pm.amZoom : null,
+  amd: pm.modal === 'amd' || pm.modal === 'amdpile' ? heroDraw(record, c) : null, hview: pm.hview, amEdit: pm.amEdit, amv: pm.hview === 'amd' || pm.ptab === 'amd' ? heroDraw(record, c) : null, amZoom: pm.modal === 'amd' ? pm.amZoom : null,
   customCodes: pm.modal === 'codes' ? loadCodes() : [],
   enh: pm.modal === 'enh' ? record.enh.map((e, i) => ({ e, i })).filter(x => x.e.cls === c.cls) : [],
   enhCards: pm.modal === 'enh' ? CARDS.filter(k => k.cls === classByName(c.cls)?.i && !isSupplyCard(k.id)).map(k => pretty(k.slug)) : [],
@@ -2942,7 +2942,7 @@ main.addEventListener('click', async e => {
   if (q('.amv [data-amedit]')) { monView.amEdit = !monView.amEdit; render(); return; }
   const amb = q('.amv button[data-amact]');
   if (amb) {
-    if (amb.disabled) return;
+    if (amb.disabled || amFull(amb)) return;
     if (amb.dataset.amact === 'rdraw') monRandomDraw(g, monView.amMode[g]);
     else commit(ed.monAm(record, g, amb.dataset.amact, amb.dataset.key, amOpts(amb.dataset)), amHow(amb.dataset.amact));
     return;
@@ -3047,6 +3047,15 @@ const monRandomDraw = (g, toggle) => {
   return amdDrawDialog({ title: name, name, who: 'monster', mode, tab: 'Monsters', deckNow: monDeckNow(g),
     drawOnce: (drawn, pair, how, shuffled) => commit(ed.monAm(record, g, mode ? 'rdraw2' : 'rdraw', undefined, { drawn, pair, shuffled }), how) });
 };
+// A hero deck's draw state; full marks a bless or curse kind whose pool of 10 is used up by all character decks together.
+function heroDraw(r, c) { const A = drawState(c, c.amd); for (const s of A.specials) s.full = ed.heroSpecialUsed(r, s.key) >= s.max; return A; }
+// A click on the "+" of a bless or curse stack whose pool is used up: the stack shows its limit for a moment instead of adding.
+function amFull(btn) {
+  if (!btn.dataset.full) return false;
+  const stk = btn.closest('.stk'); if (!stk) return true;
+  stk.classList.add('maxhit'); clearTimeout(stk._mx); stk._mx = setTimeout(() => stk.classList.remove('maxhit'), 1800);
+  return true;
+}
 function amdDo(c, kind, key, opts) { commit(ed.charAm(record, c.id, kind, key, opts), amHow(kind)); }
 
 // Playmat clicks: flip a played card, the + and - of XP, gold and inherited perks, click on a number to type a value.
@@ -3081,7 +3090,7 @@ main.addEventListener('click', e => {
   const amm = e.target.closest?.('[data-ammode]');
   if (amm && amc) { pm.amMode[amc.id] = amm.dataset.ammode; render(); return; }
   if (amb && amc) {
-    if (amb.disabled) return;
+    if (amb.disabled || amFull(amb)) return;
     if (amb.dataset.amact === 'rdraw') heroRandomDraw(amc, pm.amMode[amc.id]);
     else amdDo(amc, amb.dataset.amact, amb.dataset.key, amOpts(amb.dataset));
     return;

@@ -13,7 +13,7 @@ import { PROSPERITY_ITEMS } from '../games/gh2_prosperity.js';
 import { FH_CROSSOVER_PROSPERITY } from '../games/fh_crossover_items.js';
 import { SPECIAL_TRAITS } from './traits.js';
 import { tokenDefs, markerTokens, MARK_STICKERS } from './classTokens.js';
-import { perkList, amdAct, amOwner, drawState, cleanAmd } from './amdDeck.js';
+import { perkList, amdAct, amOwner, drawState, cleanAmd, AM_SPECIAL } from './amdDeck.js';
 import { restPool, canShortRest, restRedoable } from './rest.js';
 import { supplyKey, validSupplyKey, inSupply, cleanSup } from './supply.js';
 import { cleanRx } from './prescription.js';
@@ -1209,9 +1209,13 @@ export function monDrawAll(r, rand = cryptoRandom) {
 }
 // A character's attack modifier deck (chars[].amd, the state shape of amdDeck.js): the actions of amdAct (draw, ret, add, rem, shuffle,
 // plus, minus, move), and retall (the whole discard back into the deck). A state with nothing drawn, placed or edited is removed.
+// Bless and curse cards of all character decks share one pool of 10 each (the monster deck has its own): how many are in the character decks now.
+export const heroSpecialUsed = (r, key) => r.chars.reduce((n, x) => n + (x.amd?.[key] || 0), 0);
 export function charAm(r, cid, kind, key, opts = {}) {
   const c = r.chars.find(x => x.id === cid);
   if (!c) return r;
+  const sp = AM_SPECIAL.find(x => x.key === key);
+  if (kind === 'add' && sp && heroSpecialUsed(r, key) >= sp.max) return r;
   const st = c.amd || {};
   let next = st;
   if (kind === 'retall') for (const t of drawState(c, st).pile) next = amdAct(c, next, 'ret', t.key);

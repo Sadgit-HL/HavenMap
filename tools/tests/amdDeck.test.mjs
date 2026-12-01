@@ -118,6 +118,17 @@ export const tests = {
     assert.equal(amdRollCode(['+0', '+1']), '1custom2{+0;+1}');
     assert.equal(amdRollCode([]), '');
   },
+  'bless and curse of all hero decks share one pool of 10 each'() {
+    let r = withChars(2);
+    const [a, b] = r.chars.map(c => c.id);
+    for (let i = 0; i < 7; i++) r = charAm(r, a, 'add', 'curse');
+    for (let i = 0; i < 6; i++) r = charAm(r, b, 'add', 'curse');
+    assert.equal(r.chars[0].amd.curse, 7); assert.equal(r.chars[1].amd.curse, 3);
+    assert.equal(charAm(r, a, 'add', 'curse'), r);
+    r = charAm(r, a, 'add', 'bless'); assert.equal(r.chars[0].amd.bless, 1);
+    r = charAm(r, b, 'rem', 'curse'); r = charAm(r, a, 'add', 'curse');
+    assert.equal(r.chars[0].amd.curse, 8);
+  },
   'a hero deck: draw and put back, retall, the state is cleaned'() {
     const r = withChars(1), cid = r.chars[0].id, key = deckOf(r.chars[0])[0].key;
     let n = charAm(r, cid, 'draw', key);
