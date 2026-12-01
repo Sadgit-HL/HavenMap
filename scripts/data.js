@@ -3,14 +3,14 @@ import { matAddress } from './campaign/cardImages.js';
 // Game data aggregator. Selects a game config based on the ?game= URL param,
 // merges expansion configs with their base game, then builds indices.
 
-import { MERCENARY_ROWS, SUMMON_ROWS, CLASS_OVERLAY_ROWS, SCENARIO_ROWS, CONDITIONS, ELEMENTS, conditionIconKey } from './games/common.js';
+import { MERCENARY_ROWS, SUMMON_ROWS, CLASS_OVERLAY_ROWS, SCENARIO_ROWS, CONDITIONS, ELEMENTS, conditionIconKey, sortConditionTitles } from './games/common.js';
 import fhConfig   from './games/fh.js';
 import ghConfig   from './games/gh.js';
 import jotlConfig from './games/jotl.js';
 import csConfig   from './games/cs.js';
 import fcConfig   from './games/fc.js';
 
-export { CONDITIONS, ELEMENTS, conditionIconKey };
+export { CONDITIONS, ELEMENTS, conditionIconKey, sortConditionTitles };
 
 // ─── Game registry ───────────────────────────────────────────────────────────
 

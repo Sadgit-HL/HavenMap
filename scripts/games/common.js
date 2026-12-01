@@ -90,6 +90,9 @@ export const CONDITIONS = [
 ];
 // The picture of a condition (key for imageFile). These three classes have no condition icon, their class token picture is used.
 const TOKEN_ICON = new Set(['mindthief', 'soothsinger', 'trapper']);
+// The picker lists the real conditions first (A to Z), then the character specific ones (A to Z).
+const GENERAL_CONDITIONS = new Set(['Bane', 'Brittle', 'Disarm', 'Immobilize', 'Impair', 'Invisible', 'Muddle', 'Poison', 'Regenerate', 'Safeguard', 'Strengthen', 'Stun', 'Ward', 'Wound']);
+export const sortConditionTitles = titles => [...titles].sort((a, b) => (GENERAL_CONDITIONS.has(b) - GENERAL_CONDITIONS.has(a)) || a.localeCompare(b));
 export const conditionIconKey = title => { const k = String(title).toLowerCase().replace(/ /g, '_'); return `images/common/${TOKEN_ICON.has(k) ? 'mercenary_tokens' : 'conditions'}/${k}`; };
 
 export const MERCENARY_ROWS = [

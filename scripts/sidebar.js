@@ -10,7 +10,7 @@ import {
 } from './uiState.js';
 import { state, patch, subscribe, withoutAm } from './state.js';
 import { getShareMode, setShareMode, SHARE_MODES } from './share.js';
-import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS, CONDITIONS, conditionIconKey, GAME_ID, GAME_REGISTRY, getMonsterStats, getMonsterCount, generateStandeeNum, generateTokenNum } from './data.js';
+import { assetPath, TILES, OVERLAY_OBJECTS, MONSTERS, MERCENARIES, SUMMONS, CONDITIONS, conditionIconKey, sortConditionTitles, GAME_ID, GAME_REGISTRY, getMonsterStats, getMonsterCount, generateStandeeNum, generateTokenNum } from './data.js';
 import { colLabel, footprintHexes, hexCenter } from './hex.js';
 import { centerBoardPoint, getWheelMode, setWheelMode } from './controls.js';
 import { displayCurrentHp, displayMaxHp } from './hp.js';
@@ -1132,7 +1132,7 @@ function mercenaryStats(obj, kind = 'mercenary') {
     if (levelStats.xp != null) xp = levelStats.xp;
   }
   const conds     = Array.isArray(obj.conditions) ? obj.conditions : [];
-  const available = CONDITIONS.map(c => c.title).filter(t => !conds.includes(t) || (STACKING[t] && condCount(conds, t) < STACKING[t]));
+  const available = sortConditionTitles(CONDITIONS.map(c => c.title).filter(t => !conds.includes(t) || (STACKING[t] && condCount(conds, t) < STACKING[t])));
 
   const STAT_STYLE = {
     level:      { color: '#9a7f5e' },
