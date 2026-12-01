@@ -52,7 +52,7 @@ import { buildFlow, LANES, laneOf, lanesOf, LANE_COLOR } from '../scripts/campai
 import { RESOURCES, RESOURCE_GAMES } from '../scripts/games/resources.js';
 import { characterTraits } from '../scripts/campaign/outcomes.js';
 import { SPECIAL_TRAITS, specialName, specialChoices } from '../scripts/campaign/traits.js';
-import { eventsHtml, evInit, evClick, evChange, evSubmit, evOutside, evDragStart, evDragOver, evDrop, evDragEnd } from './eventsView.js?v=39';
+import { eventsHtml, evInit, evClick, evChange, evSubmit, evOutside, evDragStart, evDragOver, evDrop, evDragEnd } from './eventsView.js?v=44';
 
 const PAGE_TABS = ['Overview', 'Mercenaries', 'Monsters', 'Items', 'Events', 'Scenarios', 'Resources', 'Cards', 'History'];
 const main = document.getElementById('main');

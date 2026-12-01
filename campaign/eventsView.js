@@ -7,6 +7,7 @@ import {
   EVENT_KINDS, EVENT_TABLE, eventPool, eventPlace, frontOf, optionKeys, seatList, tally, defaultPlace, boxState, noteOf,
 } from '../scripts/campaign/events.js';
 import { applicableOutcomes, flatApplicable } from '../scripts/campaign/outcomes.js';
+import { secretOf, secretSectionOf, voteKeys, SECRET_KEY } from '../scripts/campaign/eventSecrets.js';
 
 const KIND_NAME = { city: 'City', road: 'Road' };
 const PILE_NAME = { top: 'Top', bottom: 'Bottom', out: 'Discard', locked: 'Locked' };
@@ -55,21 +56,29 @@ const effectsHtml = (o, hasBoxes) => {
 const lookupFor = (kind, id, keys) => label => backData?.[kind]?.[id]?.[keys.indexOf(label)];
 
 // One outcome of the card back (where the card goes is noted once, under all outcomes). A requirement that is not met shows only its line ("Requirement not met: ..."), not the outcome.
-function outcomeHtml({ o, state, who, textHidden, via }, hasBoxes) {
+function outcomeHtml({ o, state, who, textHidden, via, info }, hasBoxes) {
   if (state === 'unmet' && textHidden) return `<div class="evoutcome evunmet">${reqLabel(o, state, who)}</div>`;
   const redirect = (via || []).map(v => `<div class="evvia"><div class="evcond">Apply outcome ${esc(v.label)}</div>${
     v.list ? v.list.map(x => outcomeHtml(x, hasBoxes)).join('') : '<p class="hint">Loading the outcome...</p>'}</div>`).join('');
-  return `<div class="evoutcome">${reqLabel(o, state, who)}${paras(o.n)}${imgsHtml(o.im)}${effectsHtml(o, hasBoxes)}${redirect}</div>`;
+  return `<div class="evoutcome">${reqLabel(o, state, who, info)}${paras(o.n)}${imgsHtml(o.im)}${effectsHtml(o, hasBoxes)}${redirect}</div>`;
 }
 
 // Heading of an outcome that depends on a requirement: met (who meets it), otherwise, or left to the players.
-function reqLabel(o, state, who) {
+function reqLabel(o, state, who, info) {
   if (state === 'met') return `<div class="evcond met">Requirement met: ${esc(o.c || '')}${who.length ? ` (${esc(who.join(', '))})` : ''}</div>`;
   if (state === 'otherwise') return '<div class="evcond">Otherwise</div>';
   if (state === 'unmet') return `<div class="evcond unmet">Requirement not met: ${esc(o.c || '')}</div>`;
-  if (state === 'manual') return `<div class="evcond manual">${esc(o.c || 'Otherwise')}: the players decide</div>`;
+  if (state === 'manual') return `<div class="evcond manual">${esc(o.c || 'Otherwise')}: the players decide${info ? ` (${esc(info.text)})` : ''}</div>`;
   return '';
 }
+
+// The secret resolution of a card, offered as one more option (key S) when a character of the card's species is in the party. The reason it is unlocked is shown like a
+// requirement on a card back.
+const speciesName = sp => sp.charAt(0).toUpperCase() + sp.slice(1);
+const secretReason = sec => `<div class="evcond met">Requirement met: Ancestry: ${esc(speciesName(sec.species))} (${esc(sec.who.join(', '))})</div>`;
+// The front of the card (the options) names the secret resolution and why it is open; the section number is on the back, once the option is decided.
+const secretFront = sec => `Secret resolution${secretReason(sec)}`;
+const secretText = sec => `Secret resolution: read section <b>${esc(sec.section)}</b>.${secretReason(sec)}`;
 
 // Boxes of a card (ticked by anybody: it is play, not editing) and its free note.
 function boxesHtml(r, kind, id, compact = false) {
@@ -97,9 +106,10 @@ function noteHtml(r, kind, id) {
 function openEventHtml(r, kind) {
   const p = r.events.pend[kind], front = frontOf(p.kind, p.id), editing = api.editing();
   if (!front) return `<div class="evdraw">Event ${esc(KIND_NAME[p.kind])} ${esc(p.id)} has no text.</div>`;
-  const keys = optionKeys(front), seats = seatList(r), t = tally(p, keys, seats);
+  const keys = voteKeys(r, p.kind, p.id), seats = seatList(r), t = tally(p, keys, seats), sec = secretOf(r, p.kind, p.id);
   const voters = k => seats.filter(s => p.votes[s] === k).map(s => seatName(r, s));
   const me = evState.seat;
+  const secClick = t.state === 'open' ? ` role="button" tabindex="0" data-ev="vote" data-seat="${me}" data-key="${SECRET_KEY}" aria-pressed="${p.votes[me] === SECRET_KEY}" title="Vote ${SECRET_KEY} as ${esc(seatName(r, me))}"` : '';
   // While the vote is open, clicking an option votes for it as the selected seat (click again to withdraw).
   const options = front.o.map((o, i) => {
     const k = keys[i], win = t.state === 'decided' && t.opt === k, mine = p.votes[me] === k;
@@ -107,7 +117,8 @@ function openEventHtml(r, kind) {
       ? ` role="button" tabindex="0" data-ev="vote" data-seat="${me}" data-key="${esc(k)}" aria-pressed="${mine}" title="Vote ${esc(k)} as ${esc(seatName(r, me))}"` : '';
     return `<div class="evopt${win ? ' win' : ''}${mine ? ' mine' : ''}${click ? ' clickable' : ''}"${click}><span class="evlabel">${esc(k)}</span>
       <div class="evtext">${esc(o.t)}${imgsHtml(o.im)}<div class="evvoters">${t.counts[k]} vote${t.counts[k] === 1 ? '' : 's'}${voters(k).length ? ': ' + esc(voters(k).join(', ')) : ''}${mine ? ' (your vote)' : ''}</div></div></div>`;
-  }).join('');
+  }).join('') + (sec ? `<div class="evopt${t.state === 'decided' && t.opt === SECRET_KEY ? ' win' : ''}${secClick ? ' clickable' : ''}"${secClick}><span class="evlabel">${SECRET_KEY}</span>
+      <div class="evtext">${secretFront(sec)}<div class="evvoters">${t.counts[SECRET_KEY]} vote${t.counts[SECRET_KEY] === 1 ? '' : 's'}${voters(SECRET_KEY).length ? ': ' + esc(voters(SECRET_KEY).join(', ')) : ''}${p.votes[me] === SECRET_KEY ? ' (your vote)' : ''}</div></div></div>` : '');
 
   let status = '';                                   // while the vote is open the card itself shows the votes
   if (t.state === 'tie') status = `<div class="evstatus">Tie between ${esc(t.tied.join(' and '))}. <button type="button" class="primary" data-ev="roll">Draw at random</button></div>`;
@@ -118,11 +129,12 @@ function openEventHtml(r, kind) {
   let back = '', place = '';
   if (t.state === 'decided') {
     ensureBack();
-    const outs = backData?.[p.kind]?.[p.id]?.[keys.indexOf(t.opt)];
+    const isSec = t.opt === SECRET_KEY;
+    const outs = isSec ? [] : backData?.[p.kind]?.[p.id]?.[keys.indexOf(t.opt)];
     const bs = boxState(r, p.kind, p.id);
-    const shown = outs ? applicableOutcomes(outs, r, lookupFor(p.kind, p.id, keys), [t.opt]) : [];
+    const shown = outs ? applicableOutcomes(outs, r, lookupFor(p.kind, p.id, keys), [t.opt], { kind: p.kind, id: p.id }) : [];
     const def = bs.boxes.length ? (bs.complete ? 'out' : 'bottom') : defaultPlace(front, t.opt, flatApplicable(shown));
-    back = `<div class="evcard evback"><h3>${esc(t.opt)}</h3>${
+    back = `<div class="evcard evback"><h3>${esc(t.opt)}</h3>${isSec ? `<div class="evoutcome">${secretText(sec)}</div>` :
       !outs ? '<p class="hint">Loading the outcome...</p>' : shown.map(x => outcomeHtml(x, bs.boxes.length > 0)).join('')}</div>`;
     const NAME = { out: 'Discard', bottom: 'Bottom', top: 'Top' };
     const where = def === 'top' ? ['out', 'bottom', 'top'] : ['out', 'bottom'];      // Top is offered only when the card says so
@@ -164,19 +176,22 @@ function viewedHtml(r, kind) {
   const entry = [...(r.evlog || [])].reverse().find(x => x.kind === kind && x.id === v.id);
   const keys = optionKeys(front), seats = seatList(r);
   const votes = entry?.votes || {};
+  const sec = secretOf(r, kind, v.id), secN = Object.values(votes).filter(x => x === SECRET_KEY).length, secNames = seatList(r).filter(s => votes[s] === SECRET_KEY).map(s => seatName(r, s));
   const options = front.o.map((o, i) => {
     const k = keys[i], names = seats.filter(s => votes[s] === k).map(s => seatName(r, s));
     const n = Object.values(votes).filter(x => x === k).length;
     return `<div class="evopt${entry?.opt === k ? ' win' : ''}"><span class="evlabel">${esc(k)}</span>
       <div class="evtext">${esc(o.t)}${imgsHtml(o.im)}${entry ? `<div class="evvoters">${n} vote${n === 1 ? '' : 's'}${names.length ? ': ' + esc(names.join(', ')) : ''}</div>` : ''}</div></div>`;
-  }).join('');
+  }).join('') + (sec || entry?.opt === SECRET_KEY ? `<div class="evopt${entry?.opt === SECRET_KEY ? ' win' : ''}"><span class="evlabel">${SECRET_KEY}</span>
+      <div class="evtext">${sec ? secretFront(sec) : 'Secret resolution'}${entry ? `<div class="evvoters">${secN} vote${secN === 1 ? '' : 's'}${secNames.length ? ': ' + esc(secNames.join(', ')) : ''}</div>` : ''}</div></div>` : '');
   let side = '';
   if (entry) {
     ensureBack();
-    const outs = backData?.[kind]?.[v.id]?.[keys.indexOf(entry.opt)];
+    const isSec = entry.opt === SECRET_KEY;
+    const outs = isSec ? [] : backData?.[kind]?.[v.id]?.[keys.indexOf(entry.opt)];
     const bs = boxState(r, kind, v.id);
     side = `<div class="evstatus">Decided: <b>${esc(entry.opt)}</b>${entry.rnd ? ' (random draw)' : ''}${entry.closed ? ' (vote closed)' : ''}.</div>
-      <div class="evcard evback"><h3>${esc(entry.opt)}</h3>${!outs ? '<p class="hint">Loading the outcome...</p>' : applicableOutcomes(outs, r, lookupFor(kind, v.id, keys), [entry.opt]).map(x => outcomeHtml(x, bs.boxes.length > 0)).join('')}</div>${boxesHtml(r, kind, v.id)}`;
+      <div class="evcard evback"><h3>${esc(entry.opt)}</h3>${isSec ? `<div class="evoutcome">${sec ? secretText(sec) : `Secret resolution: read section <b>${esc(secretSectionOf(kind, v.id))}</b>.`}</div>` : !outs ? '<p class="hint">Loading the outcome...</p>' : applicableOutcomes(outs, r, lookupFor(kind, v.id, keys), [entry.opt], { kind, id: v.id }).map(x => outcomeHtml(x, bs.boxes.length > 0)).join('')}</div>${boxesHtml(r, kind, v.id)}`;
   } else {
     side = `<div class="evstatus">No decision recorded.</div>${boxesHtml(r, kind, v.id)}`;
   }

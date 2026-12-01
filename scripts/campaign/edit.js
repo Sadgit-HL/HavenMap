@@ -23,7 +23,8 @@ import { MASTERIES } from '../games/masteries.js';
 import { BATTLE_GOALS } from '../games/battle_goals.js';
 import { PERSONAL_QUESTS } from '../games/gh2_quests.js';
 import { GH2_PQ } from '../games/gh2_pq_text.js';
-import { EVENT_TABLE, PILES, frontOf, boxState, markKey, eventPlace, nextEvent, optionKeys, seatList, tally, cryptoRandom } from './events.js';
+import { voteKeys } from './eventSecrets.js';
+import { EVENT_TABLE, PILES, frontOf, boxState, markKey, eventPlace, nextEvent, seatList, tally, cryptoRandom } from './events.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const toInt = v => { const n = Math.trunc(Number(v)); return Number.isFinite(n) ? n : null; };
@@ -248,7 +249,7 @@ export function cancelEvent(r, kind) {
 export function setVote(r, kind, seat, key) {
   const p = openOf(r, kind);
   if (!p) return r;
-  const keys = optionKeys(frontOf(kind, p.id));
+  const keys = voteKeys(r, kind, p.id);
   if (!seatList(r).includes(seat) || (key !== null && !keys.includes(key))) return r;
   if (tally(p, keys, seatList(r)).state !== 'open') return r;
   return edit(r, x => {
@@ -266,7 +267,7 @@ export function closeVote(r, kind) {
 export function rollTie(r, kind, rand = cryptoRandom) {
   const p = openOf(r, kind);
   if (!p) return r;
-  const keys = optionKeys(frontOf(kind, p.id));
+  const keys = voteKeys(r, kind, p.id);
   const t = tally(p, keys, seatList(r));
   if (t.state !== 'tie' || !t.tied.length) return r;
   const pick = t.tied[Math.floor(rand() * t.tied.length)];
@@ -297,7 +298,7 @@ export function setNote(r, kind, id, value) {
 export function finishEvent(r, kind, where) {
   const p = openOf(r, kind);
   if (!p || !['top', 'bottom', 'out'].includes(where)) return r;
-  const keys = optionKeys(frontOf(kind, p.id));
+  const keys = voteKeys(r, kind, p.id);
   const t = tally(p, keys, seatList(r));
   if (t.state !== 'decided') return r;
   return edit(r, x => {

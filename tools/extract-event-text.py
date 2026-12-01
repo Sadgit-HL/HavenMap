@@ -15,6 +15,12 @@ Writes two ES modules into scripts/games/ (generated, do not hand-edit; re-run a
                         im [files]    artwork shown with the outcome
                         g  [labels]   "Apply/Read outcome B": the outcomes of the card's option B apply as well (resolved in outcomes.js)
                         o  1          "otherwise": applies when no requirement before it was met
+                        tn [traits]   no character has any of these traits
+                        lv n          the average character level is above n
+                        ms k          the masteries completed by the party are at least the number of characters plus k (k is 0 or -1: "C", "C-1")
+                        bx n          boxes of this card: 'all' ticked, 'last' ticked, or box n (1 based) ticked
+                        it n          a character owns item n
+                        pay {g|i}     a payment the players decide on (g collective gold, i an item): shown with what the party has, never deducted
                         c  text       the requirement as text (also the only form of requirements that cannot be checked
                                       automatically: choices, payments, earlier answers, scenario results)
                       An outcome with none of these always applies.
@@ -169,10 +175,34 @@ def effect(x):
     return pretty(t) + (': ' + ', '.join(map(str, v)) if v else '')
 
 
+TEXT_CONDITIONS = [                                        # (pattern of the card text, builder of the fields) for conditions the app can check
+    (r'^Average character level > (\d+)$', lambda m: {'lv': int(m.group(1))}),
+    (r'^C collective masteries completed$', lambda m: {'ms': 0}),
+    (r'^C-1 collective masteries completed$', lambda m: {'ms': -1}),
+    (r'^No character has %game\.trait:([a-z ]+)%$', lambda m: {'tn': [m.group(1)]}),
+    (r'^Each character has %game\.trait:([a-z ]+)%$', lambda m: {'ta': [m.group(1)]}),
+    (r'^Trait ([A-Za-z ]+) is present$', lambda m: {'t': [m.group(1).lower()]}),
+    (r'^(?:When all boxes are checked|All six boxes have been checked)$', lambda m: {'bx': 'all'}),
+    (r'^Check the third box$', lambda m: {'bx': 3}),
+    (r'^Check the last box$', lambda m: {'bx': 'last'}),
+    (r'^IF YOU HAVE ".+" (\d+)$', lambda m: {'it': int(m.group(1))}),
+]
+
+
 def outcome(o):
     d = {}
     raw = o.get('condition')
     c = cond(raw)
+    if isinstance(raw, str):
+        for pat, build in TEXT_CONDITIONS:
+            m = re.match(pat, raw.strip())
+            if m:
+                d.update(build(m))
+                break
+    elif isinstance(raw, dict) and raw.get('type') in ('payCollectiveGold', 'loseCollectiveGold') and raw.get('values'):
+        d['pay'] = {'g': raw['values'][0]}
+    elif isinstance(raw, dict) and raw.get('type') == 'payCollectiveItem' and raw.get('values'):
+        d['pay'] = {'i': raw['values'][0]}
     if raw == {'type': 'otherwise'}:
         d['o'] = 1
     elif isinstance(raw, dict) and raw.get('type') == 'traits':
