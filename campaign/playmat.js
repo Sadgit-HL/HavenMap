@@ -103,6 +103,7 @@ export function amViewHtml(A, esc, edit, mode = 'std') {
 function deckBodyHtml(c, X, S, esc) {
   const D = S.deck || { cards: [], hsel: [], armed: false }, owned = new Set(ownedCards(c)), pend = pendingPicks(c), level = c.lv || 1;
   const nm = k => X.pretty(k.slug), hsel = new Set(D.hsel.filter(id => owned.has(id))), limit = handLimit(c);      // the hand: each owned card once
+  const DIA = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9z"/></svg>';
   const LOCK = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const tile = k => {
     const own = owned.has(k.id), inHand = own && hsel.has(k.id), lv = cardLevel(k.id), picked = lv >= 2 && lv < 99;
@@ -110,7 +111,7 @@ function deckBodyHtml(c, X, S, esc) {
     const can = !own ? (picked && lv <= level && pend > 0) : inHand ? true : !limit || hsel.size < limit;       // a click has an effect
     const label = st === 'locked' ? 'Locked' : st === 'hand' ? 'Hand' : 'Unlocked', url = X.cardImageUrl(X.cardById.get(k.id));
     const tip = st === 'locked' ? (can ? 'Locked: click to pick this card (level up)' : 'Locked') : st === 'unlocked' ? (can ? 'Unlocked: click to put it in the hand' : 'Unlocked (the hand is full)') : picked ? 'In the hand: click to take it out of the pool again' : 'In the hand: click to take it out of the hand';
-    return `<div class="pcard ${st}" data-s="${k.id}" data-name="${esc(nm(k))}" title="${esc(nm(k))}">${url ? `<img src="${esc(url)}" alt="${esc(nm(k))}" loading="lazy" draggable="false">` : ''}${markersHtml(c.mk?.[`c:${k.id}`])}${own ? `<button type="button" class="cenh" data-cenh="${k.id}" title="Enhance this card (the hand and the scenario stay as they are)" aria-label="Enhance ${esc(nm(k))}">Enhance</button>` : ''}<button type="button" class="cbadge ${st}${can ? '' : ' off'}" data-cstate="${k.id}" title="${esc(tip)}" aria-label="${esc(nm(k))}: ${label}">${st === 'locked' ? LOCK : ''}${label}</button></div>`;
+    return `<div class="pcard ${st}" data-s="${k.id}" data-name="${esc(nm(k))}" title="${esc(nm(k))}">${url ? `<img src="${esc(url)}" alt="${esc(nm(k))}" loading="lazy" draggable="false">` : ''}${markersHtml(c.mk?.[`c:${k.id}`])}<span class="cbar"><button type="button" class="cbadge ${st}${can ? '' : ' off'}" data-cstate="${k.id}" title="${esc(tip)}" aria-label="${esc(nm(k))}: ${label}">${st === 'locked' ? LOCK : ''}${label}</button>${own ? `<button type="button" class="cenh" data-cenh="${k.id}" title="Enhance this card (the hand and the scenario stay as they are)" aria-label="Enhance ${esc(nm(k))}">${DIA}</button>` : ''}</span></div>`;
   };
   const g = {};
   D.cards.forEach(k => { const key = String(k.lv) === 'X' ? '1' : String(k.lv); (g[key] = g[key] || []).push(k); });
