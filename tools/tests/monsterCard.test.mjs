@@ -144,7 +144,7 @@ export const tests = {
     const marks = (cards, init, shuffle) => cards.map(c => `${c[init]}${c[shuffle] ? 's' : ''}`).sort().join();
     for (const [slug, cards] of Object.entries(GH_DECKS)) assert.equal(marks(cards, 'init', 's'), marks(GH2_MONSTER_DECKS[slug], 'init', 'shuffle'), slug);
   },
-  'monster card: every card of the map decks has a candidate in the Secretariat deck (248 cards, 33 ambiguous; living corpse card 3 was corrected from initiative 68 to 66)'() {
+  'monster card: every card of the map decks has a candidate in the Secretariat deck (248 cards, 33 ambiguous; living corpse cards 3 and 6 have initiative 68, the Secretariat says 66)'() {
     let total = 0, ambiguous = 0; const none = [];
     for (const [slug, cards] of Object.entries(GH_DECKS)) for (const c of cards) {
       const cand = candidatesFor(GH2_MONSTER_DECKS[slug], c.init, c.s);

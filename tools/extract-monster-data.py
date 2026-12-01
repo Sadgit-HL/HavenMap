@@ -146,6 +146,8 @@ def main():
                 warnings.append(f"deck {d['name']}: card {ab.get('name') or ab.get('cardId')} lacks {missing}")
             if ab.get('shuffle'):
                 card['shuffle'] = True
+            if d['name'] == 'living-corpse' and ab.get('cardId') in (755, 756):
+                card['init'] = 68                       # the Secretariat has 66; the printed cards say 68 (owner, 2026-12-01)
             card['actions'] = flatten(ab.get('actions', []), labels, d['name'])
             cards.append(card)
         decks[d['name']] = cards

@@ -177,10 +177,10 @@ export const GH_DECKS = {
   'living-corpse': [
     { n: 1, iid: 9903172, init: 47, s: false },
     { n: 2, iid: 9903173, init: 32, s: false },
-    { n: 3, iid: 9903174, init: 66, s: true },
+    { n: 3, iid: 9903174, init: 68, s: true },
     { n: 4, iid: 9903175, init: 91, s: false },
     { n: 5, iid: 9903176, init: 82, s: false },
-    { n: 6, iid: 9903177, init: 66, s: true },
+    { n: 6, iid: 9903177, init: 68, s: true },
     { n: 7, iid: 9903178, init: 21, s: false },
     { n: 8, iid: 9903179, init: 71, s: false },
   ],

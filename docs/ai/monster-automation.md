@@ -102,7 +102,7 @@ Any point of one hex to any point of the other; walls and closed doors block, ob
 ## Data corrections found by the comparison (owner confirmed the Secretariat)
 
 - Standee counts in `gh.js`: lurker soldier 6, night demon 6, vermling scout 10.
-- `gh_decks.js`: living corpse card 3 initiative 68 to 66; lurker soldier cards 6 and 7 had their initiatives swapped (now 23 with shuffle and 28; the images agree). The source `gh2_monster_abilities.xlsx` is not in the repo and still has the old values. The check compares sets of initiative and shuffle marks per deck: a swap inside a deck is invisible to it; only the lurker soldier was checked against its card images.
+- `gh_decks.js`: living corpse cards 3 and 6 initiative 68 (an earlier change to 66 was reversed on 2026-12-01: the printed cards and images say 68, the Secretariat is wrong); lurker soldier cards 6 and 7 had their initiatives swapped (now 23 with shuffle and 28; the images agree). The source `gh2_monster_abilities.xlsx` is not in the repo and still has the old values. The check compares sets of initiative and shuffle marks per deck: a swap inside a deck is invisible to it; only the lurker soldier was checked against its card images.
 
 ## Limits and open items
 
