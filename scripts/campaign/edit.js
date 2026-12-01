@@ -538,9 +538,10 @@ export function addCharacter(r, { cls, name }) {
 }
 
 // A character takes another class and starts over as a new character: name (the class name), player, level, XP, gold, ability cards (every zone),
-// items, perks and masteries, markers, class tokens, hand size, the old modifier deck, and the battle goals and personal quests the character holds
+// items, perks and masteries, markers on items, class tokens, hand size, the old modifier deck, and the battle goals and personal quests the character holds
 // (they go back into their decks), and the event traits (special). Kept: the inherited perks and the notes. The level 1 and X ability cards of the new class are
-// unlocked (they wait in the pool; the hand is chosen in the hand editor). The enhancement log is a record of the campaign (each entry names its
+// unlocked (they wait in the pool; the hand is chosen in the hand editor). Enhancement stickers on ability cards (c.mk 'c:<id>' with s, and their prices c.mp) are kept, they
+// are removed by hand only; the cards of the old class stay out of the deck, so they show again when the class is taken back. The enhancement log is a record of the campaign (each entry names its
 // class), so it is not touched. Unknown classes, a class another character plays and the same class are ignored.
 export function changeCharacterClass(r, cid, cls) {
   const c = r.chars.find(x => x.id === cid), klass = CLASSES.find(k => k.name.toLowerCase() === String(cls || '').toLowerCase());
@@ -552,7 +553,9 @@ export function changeCharacterClass(r, cid, cls) {
     t.cls = klass.name; t.name = klass.name; delete t.seat;
     t.lv = 1; t.xp = 0; t.gold = 0; t.traits = []; t.special = [];
     t.deck = []; t.bench = start; t.disc = []; t.act = []; t.lost = []; t.play = [null, null]; t.hord = null; t.hgrid = null; t.items = []; t.own = [];
-    t.tok = {}; t.mk = {}; t.mp = {}; t.pk = { chk: 0, perks: [], boxes: {}, ms: [] }; delete t.amd;
+    const stickers = {};                                                                                  // enhancement stickers are permanent: they stay on their ability cards (and their prices with them)
+    for (const [k, list] of Object.entries(t.mk || {})) { const s = /^c:\d+$/.test(k) ? (list || []).filter(m => m.s) : []; if (s.length) stickers[k] = s; }
+    t.tok = {}; t.mk = stickers; t.mp = Object.fromEntries(Object.entries(t.mp || {}).filter(([k]) => stickers[k])); t.pk ={ chk: 0, perks: [], boxes: {}, ms: [] }; delete t.amd;
     t.bgo = null; t.pqo = null; t.pqc = {};
     for (const map of [x.bgs, x.pq]) for (const k of Object.keys(map || {})) if (map[k] && map[k].c === cid) delete map[k];
     delete t.hand; delete t.am;

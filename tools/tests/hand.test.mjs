@@ -70,6 +70,16 @@ export const tests = {
     assert.equal(n.chars[0].hgrid, null);
     assert.equal(n.chars[0].cls, other.name);
   },
+  'class change keeps the enhancement stickers on ability cards and drops tokens and item markers'() {
+    const { r, cid } = withHand(2);
+    const x = structuredClone(r);
+    x.chars[0].mk = { 'c:5': [{ k: 'plus1', s: 1, x: 10, y: 20 }, { k: 'tok', x: 1, y: 1 }], 'c:6': [{ k: 'tok', x: 1, y: 1 }], 'i:7': [{ k: 'plus1', s: 1, x: 1, y: 1 }] };
+    x.chars[0].mp = { 'c:5': 25, 'c:6': 10 };
+    const other = availableClasses(x).find(c => c.name !== x.chars[0].cls);
+    const n = changeCharacterClass(x, cid, other.name);
+    assert.deepEqual(n.chars[0].mk, { 'c:5': [{ k: 'plus1', s: 1, x: 10, y: 20 }] });
+    assert.deepEqual(n.chars[0].mp, { 'c:5': 25 });
+  },
   'class change to the same class does nothing'() {
     const { r, cid } = withHand(2);
     assert.equal(changeCharacterClass(r, cid, r.chars[0].cls), r);
