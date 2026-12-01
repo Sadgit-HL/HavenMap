@@ -964,6 +964,7 @@ const pmState = c => ({
   amd: pm.modal === 'amd' || pm.modal === 'amdpile' ? heroDraw(record, c) : null, hview: pm.hview, amEdit: pm.amEdit, amv: pm.hview === 'amd' || pm.ptab === 'amd' ? heroDraw(record, c) : null, amZoom: pm.modal === 'amd' ? pm.amZoom : null,
   customCodes: pm.modal === 'codes' ? loadCodes() : [],
   enh: pm.modal === 'enh' ? record.enh.map((e, i) => ({ e, i })).filter(x => x.e.cls === c.cls) : [],
+  enhCls: pm.modal === 'enh' ? classByName(c.cls)?.i : null,
   enhCards: pm.modal === 'enh' ? CARDS.filter(k => k.cls === classByName(c.cls)?.i && !isSupplyCard(k.id)).map(k => pretty(k.slug)) : [],
   log: pm.modal === 'history' ? [...(record.log || [])].reverse().filter(e => String(e.d).startsWith(`${c.name}:`)) : [],
 });

@@ -411,7 +411,8 @@ export function modalHtml(c, X, S) {
     title = 'Enhancements'; big = ' sbox';
     const rows = (S.enh || []).map(({ e, i }) => `<tr><td>${esc(e.card)}</td><td>${esc(e.top ?? '\u2013')}</td><td>${esc(e.bottom ?? '\u2013')}</td><td><input class="enhprice" type="number" min="0" max="9999" inputmode="numeric" value="${e.price ?? ''}" placeholder="gold" data-enhprice="${i}" aria-label="Price of ${esc(e.card)}"> <button type="button" class="delx" data-enhdel="${i}" aria-label="Remove ${esc(e.card)}">&times;</button></td></tr>`).join('');
     // rows derived from the stickers placed on cards (top = upper half of the card, bottom = lower half)
-    const derived = Object.entries(c.mk || {}).filter(([k, l]) => k.startsWith('c:') && l.some(m => m.s)).map(([k, l]) => {
+    // only cards of the character's current class: the stickers of a former class stay on their cards and show again when that class is taken back
+    const derived = Object.entries(c.mk || {}).filter(([k, l]) => /^c:\d+$/.test(k) && l.some(m => m.s) && X.cardById.get(Number(k.slice(2)))?.cls === S.enhCls).map(([k, l]) => {
       const st = l.filter(m => m.s), part = top => { const n = {}; st.filter(m => (m.y < 50) === top).forEach(m => { n[m.k] = (n[m.k] || 0) + 1; }); return Object.keys(n).map(q => markLabel(q) + (n[q] > 1 ? ` ×${n[q]}` : '')).join(', ') || '–'; };
       const card = X.cardById.get(Number(k.slice(2)));
       return { k, name: X.pretty(card?.slug ?? k.slice(2)), top: part(true), bottom: part(false) };

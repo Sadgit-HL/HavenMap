@@ -1,1 +1,1 @@
-classes 4, cards with tokens 18, written 18 (73 circles), not written 0
+classes 1, cards with tokens 7, written 7 (34 circles), not written 0
