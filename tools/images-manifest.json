@@ -21573,6 +21573,14 @@
   },
   {
    "group": "repo images",
+   "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/common/attack_mods/unique/de1.webp",
+   "dst": "attack-modifiers/common/unique/de1.webp",
+   "status": "ok",
+   "bytes": 50078,
+   "size": null
+  },
+  {
+   "group": "repo images",
    "src": "C:/Users/hansen/ai/games/HavenMap/HavenMap/images/common/attack_mods/unique/df1.webp",
    "dst": "attack-modifiers/common/unique/df1.webp",
    "status": "ok",

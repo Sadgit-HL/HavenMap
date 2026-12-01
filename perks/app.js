@@ -1,5 +1,6 @@
 import { PERKS } from '../scripts/amd/perkData.js?v=1';
-import { buildCard } from '../scripts/amd/card.js?v=7';
+import { buildCard } from '../scripts/amd/card.js?v=8';
+import { perkMonsterCards } from '../scripts/amd/heroDeck.js';
 import { perkTextHtml, perkRuleNote } from '../scripts/amd/perkText.js';
 
 const editionSelect = document.getElementById('edition');
@@ -62,11 +63,13 @@ function renderClass(edition, className) {
       cards.appendChild(arrow);
     }
     if (p.adds.length) cards.appendChild(cardsGroup(p.adds, className, true));
+    const mon = perkMonsterCards(p);                                   // a card for the monster deck: shown, the text stays
+    if (mon.length) cards.appendChild(cardsGroup(mon, className, true));
     row.appendChild(cards);
 
     // The cards already show what a perk does; keep the text only for perks without cards, plus the
     // "Ignore ... effects" clause of perks with cards.
-    const hasCards = p.removes.length || p.adds.length;
+    const hasCards = p.removes.length || p.adds.length || mon.length;
     const shown = hasCards ? perkRuleNote(p.text) : p.text;
     if (shown) {
       const text = document.createElement('div');

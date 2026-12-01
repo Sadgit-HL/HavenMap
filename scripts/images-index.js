@@ -2134,6 +2134,7 @@ export const IMAGE_INDEX = {
   "images/common/attack_mods/unique/ca3": "attack-modifiers/common/unique/ca3.webp",
   "images/common/attack_mods/unique/ch1": "attack-modifiers/common/unique/ch1.webp",
   "images/common/attack_mods/unique/cr1": "attack-modifiers/common/unique/cr1.webp",
+  "images/common/attack_mods/unique/de1": "attack-modifiers/common/unique/de1.webp",
   "images/common/attack_mods/unique/df1": "attack-modifiers/common/unique/df1.webp",
   "images/common/attack_mods/unique/ds1": "attack-modifiers/common/unique/ds1.webp",
   "images/common/attack_mods/unique/ds2": "attack-modifiers/common/unique/ds2.webp",

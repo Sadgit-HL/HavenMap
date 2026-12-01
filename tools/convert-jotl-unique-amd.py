@@ -40,6 +40,10 @@ def main():
             entry = {'group': 'attack modifiers', 'dst': dst_rel}
             man['files'].append(entry)
         entry.update({'src': src.replace('\\', '/'), 'status': 'ok', 'bytes': nbytes, 'size': size})
+        # the app asks for images/common/attack_mods/unique/<code> (scripts/amd/card.js): a second record gives the file that address
+        local = f'C:/Users/hansen/ai/games/HavenMap/HavenMap/images/common/attack_mods/unique/{code}.webp'
+        if not any(e.get('src') == local for e in man['files']):
+            man['files'].append({'group': 'repo images', 'src': local, 'dst': dst_rel, 'status': 'ok', 'bytes': nbytes, 'size': None})
         print(f'{code}: {rel} -> images/{dst_rel} {size[0]}x{size[1]} {nbytes} bytes')
     with open(MANIFEST, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(man, f, ensure_ascii=False, indent=1)

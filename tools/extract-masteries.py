@@ -25,15 +25,21 @@ def labels(ed):
         if os.path.exists(f): out.update(walk(json.load(open(f, encoding='utf-8'))))
     return out
 
+# Typos of the source texts, corrected here (the generated file is not edited by hand).
+TEXT_FIXES = [('from where is started the round', 'from where it started the round'), ('pressure low to pressure over', 'low pressure to overpressure')]
+
 def words(t):
     t = re.sub(r'<[^>]+>', '', t)
     def tok(m):
         parts = m.group(1).split(':')
         name = parts[0].split('.')[-1].replace('-', ' ')
         name = {'lost': 'lost', 'itemSlot': 'item slot'}.get(name, name)
+        name = re.sub(r'^(?:mp|fh|gh2e|gh|jotl|cs) ', '', name)             # edition prefixes of the icon names (custom.mp-resolve, fh-shadow, gh2e doom) are not part of the word
         return name + (' ' + parts[1] if len(parts) > 1 else '')
     t = re.sub(r'%(?:game|data)\.([^%]+)%', lambda m: tok(m), t)
-    return re.sub(r'\s+', ' ', t).strip()
+    t = re.sub(r'\s+', ' ', t).strip()
+    for bad, good in TEXT_FIXES: t = t.replace(bad, good)
+    return t
 
 out, missing = {}, []
 for ed in ['gh2e', 'mp', 'fh']:

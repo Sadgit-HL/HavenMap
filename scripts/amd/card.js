@@ -44,7 +44,15 @@ function buildUnique(card, className, isAdded) {
   return root;
 }
 
+// A card that is one finished picture (the cards a perk puts into the monster deck: card.src is the address of the file).
+function buildImage(card) {
+  const root = layer('pc');
+  root.appendChild(lazyImg(card.src, 'pc-full'));
+  return root;
+}
+
 export function buildCard(card, className, isAdded = false) {
+  if (card.kind === 'image') return buildImage(card);
   if (card.kind === 'base') return buildBase(card, className, isAdded);
   if (card.kind === 'unique') return buildUnique(card, className, isAdded);
   return buildShared(card, className);

@@ -17,7 +17,7 @@ import { specialName, specialChoices } from '../scripts/campaign/traits.js';
 import { holdStatus, sellPrice } from '../scripts/campaign/edit.js';
 import { canShortRest, restRedoable, restCandidates, restRollCode } from '../scripts/campaign/rest.js';
 import { amdRollCode, perkList, AM_STANDARD, drawOdds, shuffleDue, canDraw } from '../scripts/campaign/amdDeck.js';
-import { groupPerks } from '../scripts/amd/heroDeck.js';
+import { groupPerks, perkMonsterCards } from '../scripts/amd/heroDeck.js';
 import { perkTextHtml, perkRuleNote } from '../scripts/amd/perkText.js';
 import { MASTERIES } from '../scripts/games/masteries.js';
 import { BATTLE_GOALS } from '../scripts/games/battle_goals.js';
@@ -378,9 +378,10 @@ export function modalHtml(c, X, S) {
       const cards = p.removes.length
         ? p.removes.map((_, j) => slot(p.index, 'r', j)).join('') + '<span class="am-perk-arrow">→</span>' + (p.adds.length ? p.adds.map((_, j) => slot(p.index, 'a', j)).join('') : '<span class="am-perk-gone">removed</span>')
         : p.adds.map((_, j) => slot(p.index, 'a', j)).join('');
-      const nCards = p.removes.length + p.adds.length, txt = !nCards ? p.label : perkRuleNote(p.label);
+      const mon = perkMonsterCards(p), monCards = mon.map((_, j) => slot(p.index, 'x', j)).join('');       // a card for the monster deck (Hail's last perk)
+      const nCards = p.removes.length + p.adds.length + mon.length, txt = !nCards ? p.label : perkRuleNote(p.label);
       const tag = repeated ? `×${g.members.length}` : p.boxes > 1 ? `all ${p.boxes}` : '';
-      return `<div class="am-perk${done ? ' is-on' : ''}${partial ? ' is-partial' : ''}"${boxes.length === 1 ? ` data-perkrow="${boxes[0].perk}.0"` : ''}><span class="am-perk-boxes">${btns}</span><span class="am-perk-cards">${cards}</span>${txt ? `<span class="am-perk-text${nCards ? ' am-perk-note' : ''}">${perkTextHtml(txt)}</span>` : ''}${tag ? `<span class="am-perk-tag">${tag}</span>` : ''}</div>`;
+      return `<div class="am-perk${done ? ' is-on' : ''}${partial ? ' is-partial' : ''}"${boxes.length === 1 ? ` data-perkrow="${boxes[0].perk}.0"` : ''}><span class="am-perk-boxes">${btns}</span><span class="am-perk-cards">${cards}${monCards}</span>${txt ? `<span class="am-perk-text${nCards ? ' am-perk-note' : ''}">${perkTextHtml(txt)}</span>` : ''}${tag ? `<span class="am-perk-tag">${tag}</span>` : ''}</div>`;
     }).join('');
     const ms = MASTERIES[c.cls] || [], msOn = c.pk.ms.filter(i => i < ms.length).length;
     // same layout as the Journal popup: no portrait or header, bordered sections, footer. Changes apply at once (no save button).

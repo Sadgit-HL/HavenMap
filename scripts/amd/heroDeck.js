@@ -7,6 +7,7 @@
 //   decorated cards  the art slug, e.g. 'plus0pierce3flip'
 //   unique cards     'u-' + code, e.g. 'u-df1'
 import { PERKS } from './perkData.js';
+import { imageUrlFrom } from '../images.js';
 import { UNIQUE_FACE_TEXT } from './uniqueFaceText.js';
 
 // Mercenary title -> perk class name where the spelling differs.
@@ -130,6 +131,15 @@ export function groupPerks(perks) {
     groups.get(key).members.push(p);
   }
   return [...groups.values()];
+}
+
+// Cards a perk puts into the monster attack modifier deck (the perk entry has no `adds` for them): [{ kind: 'image', src }] for buildCard.
+// Only Hail's last perk ("add one +1 'Hail gains 1 resolve' card to the monster attack modifier deck") has one.
+export function perkMonsterCards(perk) {
+  const t = String(perk?.text || '');
+  if (!/monster attack modifier deck/i.test(t) || !/resolve/i.test(t)) return [];
+  const src = imageUrlFrom('images/common/attack_mods/monster/hail-resolve', new URL('../../', import.meta.url));
+  return src ? [{ kind: 'image', src }] : [];
 }
 
 // What one perk does to the composition: { key: +n | -n }.

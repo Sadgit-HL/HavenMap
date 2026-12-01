@@ -44,7 +44,7 @@ import { buildCard } from '../scripts/amd/card.js';
 import { createPreview, SHARE } from './preview.js';
 import { deckOf, drawState, perkList, isRolling, amOwner } from '../scripts/campaign/amdDeck.js';
 import { cardTerms, selectCard } from '../scripts/campaign/amdCompare.js';
-import { heroCatalog, heroPerkClass } from '../scripts/amd/heroDeck.js';
+import { heroCatalog, heroPerkClass, perkMonsterCards } from '../scripts/amd/heroDeck.js';
 import { PERSONAL_QUESTS } from '../scripts/games/gh2_quests.js';
 import ghConfig from '../scripts/games/gh.js';
 import { GH_DECKS } from '../scripts/games/gh_decks.js';
@@ -1974,7 +1974,7 @@ function hydratePerkCards() {
   main.querySelectorAll('[data-perkcard]').forEach(el => {
     if (el.firstChild) return;
     const [i, side, j] = el.dataset.perkcard.split('.');
-    const card = perks[Number(i)]?.[side === 'r' ? 'removes' : 'adds']?.[Number(j)];
+    const card = side === 'x' ? perkMonsterCards(perks[Number(i)])[Number(j)] : perks[Number(i)]?.[side === 'r' ? 'removes' : 'adds']?.[Number(j)];
     if (card) el.append(buildCard(card, c.cls, side === 'a'));
   });
 }
