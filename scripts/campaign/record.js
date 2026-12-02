@@ -206,6 +206,18 @@ export function validate(r) {
 export function scenarioLevel(r) {
   return Math.max(0, Math.min(7, normalDifficulty(r) + (r.party?.diff || 0)));
 }
+// The scenario level table of the rulebook, indexed by scenario level 0..7: gold conversion (gold per loot coin), trap damage,
+// hazardous terrain damage, bonus experience at the end of a scenario. (The monster level is the scenario level itself.)
+export const SCENARIO_SCALING = {
+  gold: [2, 2, 3, 3, 4, 4, 5, 6],
+  trap: [2, 3, 4, 5, 6, 7, 8, 9],
+  hazard: [1, 2, 2, 2, 3, 3, 3, 4],
+  xp: [4, 6, 8, 10, 12, 14, 16, 18],
+};
+export function scenarioScaling(r) {
+  const l = scenarioLevel(r), S = SCENARIO_SCALING;
+  return { level: l, gold: S.gold[l], trap: S.trap[l], hazard: S.hazard[l], xp: S.xp[l] };
+}
 // The scenario levels the difficulty range (-2 .. +4) allows at the party's normal difficulty.
 export const scenarioLevelRange = r => [Math.max(0, normalDifficulty(r) - 2), Math.min(7, normalDifficulty(r) + 4)];
 

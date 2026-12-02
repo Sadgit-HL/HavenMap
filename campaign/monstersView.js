@@ -4,7 +4,7 @@
 import { imageFile } from '../scripts/images.js';
 import { MONSTERS, MON_MAX, monOf, monsterById, deckSlug, deckCards, deckState, deckNeedsShuffle, deckRollCode, monSlugs } from '../scripts/campaign/monsters.js';
 import { drawState, amOwner, amdRollCode, shuffleDue, canDraw } from '../scripts/campaign/amdDeck.js';
-import { normalDifficulty, scenarioLevel, scenarioLevelRange } from '../scripts/campaign/record.js';
+import { normalDifficulty, scenarioLevel, scenarioLevelRange, scenarioScaling } from '../scripts/campaign/record.js';
 import { amViewHtml, amModeBtn } from './playmat.js';
 import { appRoll, onlyApp, onlyGeek } from './rollmode.js';
 
@@ -35,9 +35,11 @@ export function monstersHtml(r, V, esc) {
   const nd = normalDifficulty(r), bump = lvl - nd, bumpTxt = bump > 0 ? `+${bump}` : String(bump);
   const diff = bump ? `<button type="button" class="mondiff on" data-monlvauto title="Normal difficulty is level ${nd}: back to normal" aria-label="Difficulty ${bumpTxt}, back to normal">${bumpTxt}</button>`
     : `<span class="mondiff" title="Normal difficulty (level ${nd})" aria-label="Normal difficulty">0</span>`;
-  const cardsToDraw = monSlugs(m).some(s => { const d = deckState(m, s); return !d.active.length && d.deck.length; });
+  const sc = scenarioScaling(r);
+  const cardsToDraw =monSlugs(m).some(s => { const d = deckState(m, s); return !d.active.length && d.deck.length; });
   const bar = `<div class="monbar">
     <span class="monfield"><span class="lab">Scenario level</span><span class="sp"><b>${lvl}</b><span class="spc"><button type="button" data-monlv="1" aria-label="Raise the monster level"${lvl >= lvMax ? ' disabled' : ''}>${UP}</button><button type="button" data-monlv="-1" aria-label="Lower the monster level"${lvl <= lvMin ? ' disabled' : ''}>${DN}</button></span></span>${diff}</span>
+    <span class="monfield monscale">${[['Gold', sc.gold, 'Gold conversion'], ['Trap', sc.trap, 'Trap damage'], ['Hazard', sc.hazard, 'Hazardous terrain damage'], ['XP', sc.xp, 'Bonus experience']].map(([l, v, t]) => `<span class="monsc" title="${t}"><span class="lab">${l}</span><b>${v}</b></span>`).join('')}</span>
     <span class="monfield"><span class="lab">Round</span><b class="monround">${m.round}</b></span>
     ${add}
     <span class="monacts"><button type="button" class="btn6" data-mdrawall${onlyApp()}${cardsToDraw ? '' : ' disabled'} title="${cardsToDraw ? 'Draw a random ability card for every monster type that has none' : 'Every deck has a card, or nothing is left to draw'}">Draw cards</button><button type="button" class="btn6" data-monnew title="Shuffle every deck and start at round 1">New scenario</button><button type="button" class="btn6 monend" data-monend title="Drawn ability cards to the discard, shuffle the decks that need it, next round">End of round</button></span>

@@ -15,6 +15,9 @@
 .pm.mon .spc button { flex:1; width:28px; padding:0; border:0; background:transparent; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; }
 .pm.mon .spc button:hover:not(:disabled) { background:#3a2f1e; color:var(--text); }
 .pm.mon .spc button:disabled { opacity:.3; cursor:default; }
+.pm.mon .monscale { gap:12px; }
+.pm.mon .monsc { display:inline-flex; align-items:baseline; gap:4px; }
+.pm.mon .monsc b { font-variant-numeric:tabular-nums; }
 .pm.mon .mondiff { min-width:34px; height:26px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:999px; background:#2d2519; color:var(--muted); font:inherit; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
 .pm.mon .mondiff.on { border-color:rgba(199,164,74,.6); color:var(--accent); cursor:pointer; }
 .pm.mon .mondiff.on:hover { background:#3a2f1e; }

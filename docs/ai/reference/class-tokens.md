@@ -62,7 +62,7 @@ Class key is the lower case class name with spaces replaced by underscores here 
 2. (Done 2026-11-12: Deepwraith, Blinkblade, Shattersong and Metal Mosaic are in `CHAR_CLASSES`, which activates their `TOKEN_DEFS` entries.) They also needed card backs, which are now mapped in `BACK_FILES` (Silent Knife uses the GH1 Scoundrel back as a stand-in).
 3. Register `blinkblade_time`, `blinkblade_speed_fast`, `blinkblade_speed_slow` under `blinkblade` and `metal_mosaic_pressure_*` under `metal_mosaic` in `CLASS_TOKENS` if they should also work as item markers.
 5. Mockup only: `CH.tok` is stored in `localStorage` key `hm-character`. The real campaign page (`campaign/app.js`) has no class token support yet.
-6. The mockup must be served over http (`start.bat`, `http://localhost:8080/HavenMap/campaign/mockups/merc-6-playmat-v2.html`). Opened from `file://` the module scripts are blocked and the page falls back to static markup.
+6. The mockup must be served over http (`start.bat`, `http://localhost:8080/campaign/mockups/merc-6-playmat-v2.html`). Opened from `file://` the module scripts are blocked and the page falls back to static markup.
 
 ## 5. File naming convention (`images/common/mercenary_tokens/`)
 

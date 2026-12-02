@@ -6,7 +6,7 @@ Before any change, read `docs/ai/README.md`, then `docs/ai/status.md` and `docs/
 
 ## Running and checking
 
-- Serve over HTTP, never `file://`. Use `start.bat` in the parent folder (`http://localhost:8080/HavenMap/`) or `python -m http.server` in the parent folder.
+- Serve over HTTP, never `file://`. Run `start.bat` in the repo root (serves the repo at `http://localhost:8080/`, optional port argument) or `python -m http.server` in the repo root.
 - Syntax check: `node --check <file.js>`. Perk icons: `node tools/check-perk-icons.mjs`.
 - Node checks: `node tools/tests/run.mjs [filter]` (405 checks: items, hand grid, record, history, events, flow, sync merge, outcomes, modifier decks, monsters, and the monster turn of the map page (hex state, line of sight, movement, card data, forum text, gloom's test scenarios); no dependencies). Browser checks used Playwright (global install).
 - Cache busting is by hand (`?v=` strings). Bump them when a file changes, and tell the owner to hard refresh (Ctrl+F5).

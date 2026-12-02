@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { emptyRecord, normalize, validate, scenarioLevel, normalDifficulty, SCN_STATE } from '../../scripts/campaign/record.js';
+import { emptyRecord, normalize, validate, scenarioLevel, scenarioScaling, normalDifficulty, SCN_STATE } from '../../scripts/campaign/record.js';
 import { setPerkChecks, setScenarioState, setParty, addCharacter, setCharacter } from '../../scripts/campaign/edit.js';
 import { SCENARIOS } from '../../scripts/games/gh2_scenarios.js';
 import { withChars } from './helpers.mjs';
@@ -77,6 +77,13 @@ export const tests = {
     assert.equal(normalDifficulty(r), 5);
     assert.equal(scenarioLevel(setParty(r, 'diff', 4)), 7);
     assert.equal(scenarioLevel(setParty({ ...r, chars: r.chars.map(c => ({ ...c, lv: 1 })) }, 'diff', -2)), 0);
+  },
+  'scenario scaling table follows the scenario level'() {
+    const r = withChars(2);
+    const at = l => scenarioScaling({ ...r, chars: r.chars.map(c => ({ ...c, lv: 1 })), party: { ...r.party, diff: l - 1 } });
+    assert.deepEqual(at(0), { level: 0, gold: 2, trap: 2, hazard: 1, xp: 4 });
+    assert.deepEqual(at(4), { level: 4, gold: 4, trap: 6, hazard: 3, xp: 12 });
+    assert.deepEqual(at(7), { level: 7, gold: 6, trap: 9, hazard: 4, xp: 18 });
   },
   'adding the same class twice is refused'() {
     const r = withChars(1);

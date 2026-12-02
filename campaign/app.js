@@ -27,7 +27,7 @@ import { monstersHtml } from './monstersView.js';
 import { setRollMode, appRoll, onlyApp, onlyGeek } from './rollmode.js';
 import { monOf, deckState as monDeckState } from '../scripts/campaign/monsters.js';
 import {
-  normalize, validate, prosperityLevel, partyAvg, normalDifficulty, scenarioLevel, scenarioLevelRange, handOf, handList, zoneOf, CARD_ZONES, shopCopies, itemsInUse, ownsItem, unlockedBy, classByName, SCN_STATE_NAME, SCN_STATE, ownedCards, cardLevel, pendingPicks, handLimit,
+  normalize, validate, prosperityLevel, partyAvg, normalDifficulty, scenarioLevel, scenarioLevelRange, SCENARIO_SCALING, handOf, handList, zoneOf, CARD_ZONES, shopCopies, itemsInUse, ownsItem, unlockedBy, classByName, SCN_STATE_NAME, SCN_STATE, ownedCards, cardLevel, pendingPicks, handLimit,
 } from '../scripts/campaign/record.js';
 import * as ed from '../scripts/campaign/edit.js';
 import { canShortRest, restCandidates } from '../scripts/campaign/rest.js';
@@ -366,7 +366,7 @@ function overview(r) {
   <div class="grid">
     <div class="card"><h3>Party${modalBtn('data-party-open', 'party')}</h3>${kv('Ø Character level', esc(avgText(avg)))}
       ${kv('Normal difficulty', esc(normalDifficulty(r)))}
-      ${kv('Scenario level', `${esc(scenarioLevel(r))}${r.party.diff ? ` <span class="lvdiff">(${esc(signed(r.party.diff))})</span>` : ''}`)}
+      ${kv('Scenario level', `<button type="button" class="kvlink" data-scale-open title="Scenario level table" aria-haspopup="dialog">${esc(scenarioLevel(r))}${r.party.diff ? ` <span class="lvdiff">(${esc(signed(r.party.diff))})</span>` : ''}</button>`)}
       ${kv('Inspiration', esc(r.party.insp))}
       ${kv('Enhancements', esc(r.enh.length))}</div>
     <div class="card"><h3>Prosperity${modalBtn('data-pros-open', 'prosperity')}</h3>${kv('Prosperity level', esc(prosperityLevel(r.pros)))}${kv('Prosperity checks', esc(r.pros))}${kv('Great Oak sanctuary', esc(r.don))}${kv('Imbuement', esc(r.imb))}</div>
@@ -1717,6 +1717,26 @@ partyRoot.addEventListener('change', e => {
   if (Number.isFinite(v) && t !== '') commit(ed.setParty(record, key, v)); else renderPartyModal();
 });
 partyRoot.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.partyType) e.target.blur(); });
+// --- scenario level table modal: opened from the Scenario level of the Party card; the current level's column is highlighted ----
+let scaleModal = false;
+const scaleRoot = document.createElement('div');
+document.body.appendChild(scaleRoot);
+function renderScaleModal() {
+  if (!scaleModal || !record) { scaleModal = false; scaleRoot.innerHTML = ''; return; }
+  const cur = scenarioLevel(record), S = SCENARIO_SCALING, lv = [0, 1, 2, 3, 4, 5, 6, 7];
+  const row = (label, vals) => `<tr><th scope="row">${esc(label)}</th>${vals.map((v, i) => `<td class="num${i === cur ? ' cur' : ''}">${esc(v)}</td>`).join('')}</tr>`;
+  scaleRoot.innerHTML = `<div class="modal" id="scaleModal" role="dialog" aria-modal="true" aria-labelledby="scaleTitle"><div class="modalbox scalebox">
+    <button type="button" class="modalx" data-scale-close aria-label="Close">&times;</button>
+    <h3 id="scaleTitle">Scenario level</h3>
+    <div class="chedit"><section class="cesec"><div class="tablewrap"><table class="scaletable">
+      <thead><tr><th scope="col">Scenario level</th>${lv.map(i => `<th scope="col" class="num${i === cur ? ' cur' : ''}">${i}</th>`).join('')}</tr></thead>
+      <tbody>${row('Monster level', lv)}${row('Gold conversion', S.gold)}${row('Trap damage', S.trap)}${row('Hazardous terrain', S.hazard)}${row('Bonus experience', S.xp)}</tbody>
+    </table></div></section>
+    <div class="chfoot"><button type="button" class="btn" data-scale-close>Close</button></div></div></div></div>`;
+}
+function closeScaleModal() { scaleModal = false; renderScaleModal(); }
+scaleRoot.addEventListener('click', e => { if (e.target.id === 'scaleModal' || e.target.closest('[data-scale-close]')) closeScaleModal(); });
+main.addEventListener('click', e => { if (e.target.closest('[data-scale-open]')) { scaleModal = true; renderScaleModal(); } });
 main.addEventListener('click', e => {
   if (!e.target.closest('[data-party-open]')) return;
   partyModal = true;
@@ -1803,6 +1823,7 @@ document.addEventListener('keydown', e => {
   else if (plModal) closePlModal();
   else if (prosModal) closeProsModal();
   else if (partyModal) closePartyModal();
+  else if (scaleModal) closeScaleModal();
   else if (repModal) closeRepModal();
   else if (retModal) closeRetModal();
   else if (view.scnSel != null) closeScnModal();
@@ -1847,6 +1868,7 @@ function render() {
   renderProsModal();
   renderRepModal();
   renderPartyModal();
+  renderScaleModal();
   renderRetModal();
   renderScnModal();
   const html = pagebar + (issues.length ? `<div class="issues">${issues.length} issue(s): ${esc(issues.slice(0, 5).join('; '))}</div>` : '') + body;
