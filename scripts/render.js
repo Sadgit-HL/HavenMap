@@ -629,7 +629,10 @@ function renderOverlays(overlays) {
     // Wrap in a group; apply a mask to hide the area covered by higher objects.
     // Loot tokens stack fully visible (no masking).
     const g = document.createElementNS(SVG_NS, 'g');
-    if (depth < maxDepth && o.role !== 'loot') {
+    const roleList = hexRoles.get(key);
+    let coveredByHigher = false;
+    for (let d = depth + 1; d <= maxDepth; d++) if (roleList[d] !== 'loot') { coveredByHigher = true; break; }
+    if (coveredByHigher && o.role !== 'loot') {
       const maskId = `sm-${maskUid++}`;
       const mask   = document.createElementNS(SVG_NS, 'mask');
       mask.setAttribute('id', maskId);
