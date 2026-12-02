@@ -127,8 +127,8 @@ const OVERLAY_ROWS = [
   { id: 65, title: 'sarcophagus',  img: 'sarcophagus-2h', ...TH, hexes: ['S'], defaultRole: 'obstacle' },
   // ── Loot ──────────────────────────────────────────────────────────
   { id: 31, title: 'chest',  img: 'chest', left: 48.77, top: 44.03, w: 97.54, h: 84.51, defaultRole: 'loot' },
-  { id: 32, title: 'coin',   img: 'coin',  left: 51.67, top: 44.2, w: 103.33, h: 89.56, defaultRole: 'loot', noRing: true },
-  { id: 33, title: 'coin 5', img: 'coin5', left: 56.94, top: 48.71, w: 113.88, h: 98.69, defaultRole: 'loot', noRing: true },
+  { id: 32, title: 'coin',   img: 'coin',  ...SH, defaultRole: 'loot', noRing: true },
+  { id: 33, title: 'coin 5', img: 'coin5', ...SH, defaultRole: 'loot', noRing: true },
   // ── Doors ─────────────────────────────────────────────────────────
   { id: 51, title: 'stone door',  img: 'stone-door', left: 34.44, top: 25.96, w: 68.89, h: 51.92, defaultRole: 'door', hasOpenClose: true },
   { id: 52, title: 'wooden door', img: 'wooden-door',left: 34.44, top: 27.71, w: 68.89, h: 55.41, defaultRole: 'door', hasOpenClose: true },
