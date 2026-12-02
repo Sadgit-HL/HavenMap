@@ -3,3 +3,4 @@ server/*.png
 
 # Python caches of the tools
 __pycache__/
+pbf_thread/
