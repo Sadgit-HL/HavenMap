@@ -122,7 +122,7 @@ import gh from '../../scripts/games/gh.js';
 
 tests['hex state: the Gloomhaven game has ice terrain objects, the solver slides over them'] = function () {
   const rows = gh.overlays.filter(o => o.defaultRole === 'ice');
-  assert.deepEqual(rows.map(o => [o.id, o.title, o.game, (o.hexes ?? []).length]), [[70, 'ice', 'fh', 0], [71, 'ice 2', 'fh', 1]]);
+  assert.deepEqual(rows.map(o => [o.id, o.title, o.game, (o.hexes ?? []).length]), [[70, 'ice', 'fh', 0], [71, 'ice 2h', 'fh', 1]]);
   const real = { tileTitle: () => null, overlay: id => gh.overlays.find(o => o.id === id) ?? null };
   const hs = buildHexState({ overlays: [{ id: 70, x: 6, y: 4 }, { id: 71, x: 8, y: 2 }] }, real);
   assert.deepEqual(hs.cells.get('6,4'), { ice: true });
