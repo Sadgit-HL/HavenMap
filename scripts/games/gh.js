@@ -77,6 +77,8 @@ const TILE_ROWS = [
 
 // ─── Overlays ─────────────────────────────────────────────────────────────────
 
+// One-hex objects (everything except corridors, ice and fog) are drawn so the longest side of the visible artwork is 62 map units,
+// centred on the hex (left and top = the artwork's centre, measured from the hex centre). Doors are 62 after the 0.9 door scale in render.js.
 const OVERLAY_ROWS = [
   // ── Corridors ─────────────────────────────────────────────────────
   { id:  1, title: 'dirt floor 2h', img: 'dirt-floor-2h', ...TH, defaultRole: 'corridor' },
@@ -87,48 +89,49 @@ const OVERLAY_ROWS = [
   { id: 10, title: 'stone floor',     img: 'stone-floor',   ...SH, defaultRole: 'corridor' },
   // ── Difficult terrain ─────────────────────────────────────────────
   { id:  9, title: 'log',         img: 'log',         ...LH,  defaultRole: 'difficult' },
-  { id: 60, title: 'water',       img: 'water',       ...SH,  defaultRole: 'difficult' },
+  { id: 60, title: 'water',       img: 'water',       left: 30.06, top: 31.38, w: 60.12, h: 62.38,  defaultRole: 'difficult' },
   { id: 61, title: 'water 2h',    img: 'water-2h',    ...TH,  hexes: ['S'], defaultRole: 'difficult' },
   { id: 62, title: 'water 3h',    img: 'water-3h',    ...XH,  defaultRole: 'difficult' },
-  { id: 63, title: 'rubble',      img: 'rubble',      ...SH,  defaultRole: 'difficult' },
+  { id: 63, title: 'rubble',      img: 'rubble',      left: 31, top: 32.51, w: 62, h: 65.44,  defaultRole: 'difficult' },
+  { id: 74, title: 'stairs',      img: 'stairs',      left: 34.26, top: 33.86, w: 65.26, h: 67.71, defaultRole: 'difficult' },   // SH at 90%, centred
   // ── Hazardous terrain ─────────────────────────────────────────────
   { id:  5, title: 'hot coals 2h', img: 'hot-coals-2h', ...TH, defaultRole: 'hazardous' },
-  { id: 59, title: 'hot coals',    img: 'hot-coals',    ...SH, defaultRole: 'hazardous' },
-  { id:  6, title: 'thorns',      img: 'thorns',      ...SH,  defaultRole: 'hazardous' },
-  // -- Traps --------------------------------------------------------
-  { id: 55, title: 'bear trap',   img: 'bear-trap',   ...SH, defaultRole: 'trap' },
-  { id: 56, title: 'poison trap', img: 'poison-trap', ...SH, defaultRole: 'trap' },
-  { id: 57, title: 'spike trap',  img: 'spike-trap',  ...SH, defaultRole: 'trap' },
+  { id: 59, title: 'hot coals',    img: 'hot-coals',    left: 49.4, top: 42.8, w: 98.8, h: 85.6, defaultRole: 'hazardous' },
+  { id:  6, title: 'thorns',      img: 'thorns',      left: 28.63, top: 31, w: 57.26, h: 62,  defaultRole: 'hazardous' },
+  // -- Traps --------
+  { id: 55, title: 'bear trap',   img: 'bear-trap',   left: 43.22, top: 38.09, w: 87.51, h: 75.82, defaultRole: 'trap' },
+  { id: 56, title: 'poison trap', img: 'poison-trap', left: 34.35, top: 29.88, w: 68.98, h: 59.77, defaultRole: 'trap' },
+  { id: 57, title: 'spike trap',  img: 'spike-trap',  left: 49.28, top: 42.92, w: 98.17, h: 85.05, defaultRole: 'trap' },
   // ── Pressure plates ───────────────────────────────────────────────
-  { id: 67, title: 'pressure plate', img: 'pressure-plate', left: 35, top: 35, w: 70, h: 70, defaultRole: 'pressure-plate' },
+  { id: 67, title: 'pressure plate', img: 'pressure-plate', left: 31, top: 31, w: 62, h: 62, defaultRole: 'pressure-plate' },
   // ── Walls ─────────────────────────────────────────────────────────
-  { id:  7, title: 'dark pit',    img: 'dark-pit',    ...TH,  defaultRole: 'wall' },
+  { id:  7, title: 'dark pit',    img: 'dark-pit',    left: 38.7, top: 27.3, w: 77.4, h: 132.6, hexes: ['S'], defaultRole: 'wall' },   // TH at 85%, centred on the two hexes
   { id:  8, title: 'wall',        img: 'wall',        ...WH,  defaultRole: 'wall' },
   // ── Obstacles ─────────────────────────────────────────────────────
   { id: 11, title: 'bookcase',     img: 'bookcase',    ...BKH, defaultRole: 'obstacle' },
-  { id: 12, title: 'boulder',      img: 'boulder',     ...SH,  defaultRole: 'obstacle' },
+  { id: 12, title: 'boulder',      img: 'boulder',     left: 31.81, top: 30.6, w: 65.62, h: 62,  defaultRole: 'obstacle' },
   { id: 68, title: 'boulder 2h',   img: 'boulder-2h',   ...TH, hexes: ['S'], defaultRole: 'obstacle' },
   { id: 13, title: 'boulder 3h',   img: 'boulder-3h',   ...XH, defaultRole: 'obstacle' },
-  { id: 14, title: 'bush',         img: 'bush',         ...SH, defaultRole: 'obstacle' },
-  { id: 15, title: 'cabinet',      img: 'cabinet',      left: 33, top: 28, w: 65, h: 56, defaultRole: 'obstacle' },
-  { id: 16, title: 'crystal',      img: 'crystal',      ...SH, defaultRole: 'obstacle' },
-  { id: 17, title: 'fountain',     img: 'fountain',     ...SH, defaultRole: 'obstacle' },
-  { id: 18, title: 'rock column',  img: 'rock-column',  ...SH, defaultRole: 'obstacle' },
-  { id: 19, title: 'stone pillar', img: 'stone-pillar', ...SH, defaultRole: 'obstacle' },
-  { id: 20, title: 'stump',        img: 'stump',        ...SH, defaultRole: 'obstacle' },
+  { id: 14, title: 'bush',         img: 'bush',         left: 31, top: 29.81, w: 62, h: 59.62, defaultRole: 'obstacle' },
+  { id: 15, title: 'cabinet',      img: 'cabinet',      left: 30.55, top: 31, w: 61.09, h: 62, defaultRole: 'obstacle' },
+  { id: 16, title: 'crystal',      img: 'crystal',      left: 29.51, top: 31, w: 59.03, h: 62, defaultRole: 'obstacle' },
+  { id: 17, title: 'fountain',     img: 'fountain',     left: 31, top: 31, w: 62, h: 62, defaultRole: 'obstacle' },
+  { id: 18, title: 'rock column',  img: 'rock-column',  left: 21.9, top: 31, w: 43.81, h: 62, defaultRole: 'obstacle' },
+  { id: 19, title: 'stone pillar', img: 'stone-pillar', left: 16.2, top: 31, w: 32.39, h: 62, defaultRole: 'obstacle' },
+  { id: 20, title: 'stump',        img: 'stump',        left: 31, top: 30.37, w: 62, h: 60.74, defaultRole: 'obstacle' },
   { id: 21, title: 'table',        img: 'table',        ...LH, defaultRole: 'obstacle' },
   { id: 22, title: 'tree',         img: 'tree',         ...XH, defaultRole: 'obstacle' },
-  { id: 23, title: 'altar',        img: 'altar',        left: 36, top: 31, w: 72, h: 62, defaultRole: 'obstacle' },
-  { id: 64, title: 'nest',         img: 'nest',         ...SH, defaultRole: 'obstacle' },
-  { id: 66, title: 'barrel',       img: 'barrel',       left: 33, top: 28, w: 65, h: 56, defaultRole: 'obstacle' },
+  { id: 23, title: 'altar',        img: 'altar',        left: 20.28, top: 31, w: 40.56, h: 62, defaultRole: 'obstacle' },
+  { id: 64, title: 'nest',         img: 'nest',         left: 32.18, top: 30.01, w: 64.37, h: 60.82, defaultRole: 'obstacle' },
+  { id: 66, title: 'barrel',       img: 'barrel',       left: 31, top: 29.7, w: 62, h: 59.4, defaultRole: 'obstacle' },
   { id: 65, title: 'sarcophagus',  img: 'sarcophagus-2h', ...TH, hexes: ['S'], defaultRole: 'obstacle' },
   // ── Loot ──────────────────────────────────────────────────────────
-  { id: 31, title: 'chest',  img: 'chest', ...SH, defaultRole: 'loot' },
-  { id: 32, title: 'coin',   img: 'coin',  ...SH, defaultRole: 'loot', noRing: true },
-  { id: 33, title: 'coin 5', img: 'coin5', ...SH, defaultRole: 'loot', noRing: true },
+  { id: 31, title: 'chest',  img: 'chest', left: 48.77, top: 44.03, w: 97.54, h: 84.51, defaultRole: 'loot' },
+  { id: 32, title: 'coin',   img: 'coin',  left: 51.67, top: 44.2, w: 103.33, h: 89.56, defaultRole: 'loot', noRing: true },
+  { id: 33, title: 'coin 5', img: 'coin5', left: 56.94, top: 48.71, w: 113.88, h: 98.69, defaultRole: 'loot', noRing: true },
   // ── Doors ─────────────────────────────────────────────────────────
-  { id: 51, title: 'stone door',  img: 'stone-door', ...SH, defaultRole: 'door', hasOpenClose: true },
-  { id: 52, title: 'wooden door', img: 'wooden-door',...SH, defaultRole: 'door', hasOpenClose: true },
+  { id: 51, title: 'stone door',  img: 'stone-door', left: 34.44, top: 25.96, w: 68.89, h: 51.92, defaultRole: 'door', hasOpenClose: true },
+  { id: 52, title: 'wooden door', img: 'wooden-door',left: 34.44, top: 27.71, w: 68.89, h: 55.41, defaultRole: 'door', hasOpenClose: true },
   { id: 53, title: 'light fog',   img: 'light-fog',  ...SH, defaultRole: 'door' },
   { id: 54, title: 'dark fog',    img: 'dark-fog',   ...SH, defaultRole: 'door' },
 ].map(r => ({ ...r, game: 'gh2' }));
@@ -700,10 +703,15 @@ const MONSTER_ROWS = [
 // ─── Ice terrain ─────────────────────────────────────────────────────
 // Frosthaven classes played in this game (Frozen Fist, Snowdancer) can lay icy terrain; a monster slides on it (scripts/monsterMove.js).
 // The art is the Frosthaven overlay art (images/overlays/fh), so these rows carry game 'fh'.
-const TH8 = { left: 36, top: 24, w:  72, h: 125 };   // two-hex ['S'], 80% centred (as in fh.js)
 const ICE_ROWS = [
   { id: 70, title: 'ice',   img: 'ice-1', ...SH,                       defaultRole: 'ice' },
-  { id: 71, title: 'ice 2', img: 'ice-2', ...TH8, hexes: ['S'],        defaultRole: 'ice' },
+  { id: 71, title: 'ice 2h', img: 'ice-2', left: 45, top: 39, w: 90, h: 156, hexes: ['S'], defaultRole: 'ice' },   // exactly the two-hex shape (90 x 156); the image is 215 x 373 to match
+].map(r => ({ ...r, game: 'fh' }));
+
+// Frosthaven art for an object Gloomhaven has no overlay for (images/overlays/fh), so the row carries game 'fh'.
+const FH_ART_ROWS = [
+  { id: 72, title: 'crate', img: 'crate', left: 31, top: 28.13, w: 62, h: 56.27, defaultRole: 'obstacle' },   // SH at 85%; left and top are half of w and h (offset from the hex centre), so it sits centred
+  { id: 73, title: 'stalagmites', img: 'stalagmites', left: 29.68, top: 31, w: 59.37, h: 62, defaultRole: 'obstacle' },
 ].map(r => ({ ...r, game: 'fh' }));
 
 // ─── Level-dependent stats ────────────────────────────────────────────────────
@@ -713,7 +721,7 @@ export default {
   name:             'Gloomhaven',
   gridSize:         { cols: 40, rows: 50 },
   tiles:            TILE_ROWS,
-  overlays:         [...OVERLAY_ROWS, ...ICE_ROWS],
+  overlays:         [...OVERLAY_ROWS, ...ICE_ROWS, ...FH_ART_ROWS],
   monsters:         MONSTER_ROWS,
   mercenaryStats:   MERCENARY_STATS,
   monsterStats:     MONSTER_STATS,
