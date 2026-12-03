@@ -3,7 +3,7 @@ import { onlyApp, onlyGeek } from './rollmode.js';
 // The playmat of the Mercenaries tab (design: campaign/mockups/merc-6-playmat-v2.html, styles: campaign/playmat.css, generated).
 // playmatHtml() turns one character of the record into the playmat markup; the page (app.js) wires the clicks and drags to the
 // pure edit functions in scripts/campaign/edit.js, so everything done here is saved, undoable and logged in the history.
-import { handList, handGrid, handLimit, zoneOf, ownedCards, pendingPicks, cardLevel, SLOT_ORDER, SLOT_LABEL, slotLimits, slotUse, itemFits } from '../scripts/campaign/record.js';
+import { handList, handGrid, handLimit, zoneOf, ownedCards, pendingPicks, cardLevel, SLOT_ORDER, SLOT_LABEL, slotLimits, slotUse } from '../scripts/campaign/record.js';
 import { tokenDefs, tokenImage, stickerImage, markerTokens, MARK_STICKERS, markLabel } from '../scripts/campaign/classTokens.js';
 import { ENHANCE_SLOTS } from '../scripts/games/card_enhancement_slots.js';
 import { ENHANCE_DOTS } from '../scripts/games/card_enhancement_dots.js';
@@ -353,7 +353,7 @@ export function modalHtml(c, X, S) {
       const list = I.pool.filter(i => i.slot === sl);
       if (!list.length) return '';
       return `<div class="pgrp"><h3>${SLOT_LABEL[sl]}${SLOT_USE[sl] ? ` <span class="${SLOT_USE[sl][0] >= SLOT_USE[sl][1] ? 'full' : ''}">(${SLOT_USE[sl][0]}/${SLOT_USE[sl][1]})</span>` : ''}</h3><div class="pgrid">${list.map(i => {
-        const on = sel.has(String(i.id)), off = !on && !itemFits(chosen, i, c.lv), url = X.itemImageUrl(i), nm = X.pretty(i.slug);
+        const on = sel.has(String(i.id)), off = false, url = X.itemImageUrl(i), nm = X.pretty(i.slug);
         const tip = I.sell ? `${nm} (${sl})` : on ? `${nm}: click to take it off` : off ? `${nm}: does not fit the free slots` : `${nm}: click to equip it`;
         const act = I.sell ? '' : ` data-isel="${esc(i.id)}"${off ? ' data-off="1"' : ''} role="button" tabindex="${off ? -1 : 0}" aria-pressed="${on}" aria-disabled="${off}"`;
         return `<div class="pcard itpc${on ? ' sel' : ''}${off && !I.sell ? ' dis' : ''}${I.sell ? '' : ' eqable'}" data-name="${esc(nm)}" title="${esc(tip)}"${act}>${url ? `<img src="${esc(url)}" alt="${esc(nm)}" loading="lazy" draggable="false">` : ''}${markersHtml(c.mk?.[`i:${i.id}`])}${on ? '<span class="cbadge equipped" style="pointer-events:none">Equipped</span>' : ''}${I.sell && sellPrice(i.id) !== null ? `<button type="button" class="sellbtn" data-sellitem="${esc(i.id)}" title="Sell ${esc(nm)} for ${sellPrice(i.id)} gold" aria-label="Sell ${esc(nm)} for ${sellPrice(i.id)} gold">Sell</button>` : ''}</div>`;

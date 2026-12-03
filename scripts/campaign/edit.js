@@ -6,7 +6,7 @@ import { ITEMS } from './itemList.js';
 import { CLASSES } from '../games/gh2_classes.js';
 import { ALL_CLASSES } from './classList.js';
 import { prosperityLevel } from './record.js';
-import { SCN_STATE, availableSet, CARD_ZONES, zoneOf, handList, cardLevel, ownedCards, pendingPicks, handLimit, normalDifficulty, classByName, SLOT_ORDER, itemFits, itemsInUse, ownsItem, handGrid } from './record.js';
+import { SCN_STATE, availableSet, CARD_ZONES, zoneOf, handList, cardLevel, ownedCards, pendingPicks, handLimit, normalDifficulty, classByName, SLOT_ORDER, itemsInUse, ownsItem, handGrid } from './record.js';
 import { CARDS } from '../games/gh2_cards.js';
 import { ITEM_COSTS } from './itemList.js';
 import { PROSPERITY_ITEMS } from '../games/gh2_prosperity.js';
@@ -921,20 +921,18 @@ export function drawItemDesign(r, rand = cryptoRandom) {
   return id === null ? r : setItemUnlocked(r, id, true);
 }
 
-// The items a character carries: unlocked items only, one copy each, the copies of the shop and the slot limits respected (what does not fit is
-// dropped, in the order given). Items kept keep their state, new ones start available.
+// The items a character carries: unlocked, owned items only, one copy each. Slot limits are not enforced (items found during a scenario can be
+// equipped regardless of slot). Items kept keep their state, new ones start available.
 export function setEquippedItems(r, cid, ids) {
   const c = r.chars.find(x => x.id === cid);
   if (!c) return r;
   const owned = new Set((c.own || []).map(String));                             // only owned items can be equipped
-  const keep = [], chosen = [];
+  const keep = [];
   for (const raw of [...new Set((ids || []).map(String))]) {
     const item = itemById.get(raw);
     if (!item || !r.items.unl.includes(item.id)) continue;
     if (!owned.has(raw)) continue;
     const mine = c.items.some(it => String(it.id) === raw);
-    if (!itemFits(chosen, item, c.lv)) continue;
-    chosen.push(item);
     keep.push(c.items.find(it => String(it.id) === raw) || { id: item.id, st: [false, false, false], s: 0 });
   }
   if (JSON.stringify(keep.map(i => i.id)) === JSON.stringify(c.items.map(i => i.id))) return r;
