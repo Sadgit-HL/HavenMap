@@ -308,6 +308,12 @@ const hasSupply = c => Object.values(SUPPLY_OWNER).includes(c?.cls);
 export { hasSupply };
 const dockHtml = (pend, c) => `<aside class="dock" aria-label="Modals">${(hasSupply(c) ? [SUPPLY_BTN, ...DOCK] : DOCK).map(([id, label, tip, svg]) => `<button type="button" class="mbtn" data-modal="${id}" title="Opens modal: ${tip}">${svg}<span>${label}</span>${id === 'deck' && pend ? `<span class="pooldot" title="${pend} card pick pending">${pend}</span>` : ''}</button>`).join('')}</aside>`;
 
+// The discard pile of a modifier deck: the cards with Recover, and Shuffle back into the deck. Used by the playmat and the Monsters tab.
+export function amPileBody(A, esc) {
+  const cell = t => `<div class="pcell amcell" data-amcell="${esc(t.key)}" title="${esc(t.face)}"><button type="button" class="rec" data-amact="ret" data-key="${esc(t.key)}" title="Recover ${esc(t.face)}" aria-label="Recover ${esc(t.face)}">${REC_ICON}</button><span class="amslot" data-keep data-amslot="${esc(t.key)}"></span></div>`;
+  return `<div class="poolbar"><span>${A.pile.length} ${A.pile.length === 1 ? 'card' : 'cards'}</span><span class="grow"></span><button type="button" class="btn6" data-amact="shuffle" title="Shuffle all back into the deck" aria-label="Shuffle all back into the deck"${A.pile.length ? '' : ' disabled'}>${REC_ICON}</button></div><div class="pilelist">${A.pile.length ? A.pile.map(cell).join('') : '<p class="mrow">Nothing here.</p>'}</div>`;
+}
+
 export function modalHtml(c, X, S) {
   if (!S.modal) return '';
   const { esc } = X;
@@ -449,10 +455,8 @@ export function modalHtml(c, X, S) {
         <select data-cfadd aria-label="Add an event trait"><option value="">Add a trait...</option>${free.map(t => `<option value="${esc(t.key)}">${esc(t.name)}</option>`).join('')}</select></section>
       <div class="chfoot"><button type="button" class="btn6" data-modalclose>Cancel</button><button type="button" class="btn6 ${changed ? 'ce-danger' : 'ce-save'}" data-cfsave>${changed ? 'Reset and switch class' : 'Save'}</button></div></div>`;
   } else if (S.modal === 'amdpile') {
-    const A = S.amd || { pile: [], disc: 0 };
     title = 'Modifier discard'; big = ' big';
-    const cell = t => `<div class="pcell amcell" data-amcell="${esc(t.key)}" title="${esc(t.face)}"><button type="button" class="rec" data-amact="ret" data-key="${esc(t.key)}" title="Recover ${esc(t.face)}" aria-label="Recover ${esc(t.face)}">${REC_ICON}</button><span class="amslot" data-keep data-amslot="${esc(t.key)}"></span></div>`;
-    body = `<div class="poolbar"><span>${A.pile.length} ${A.pile.length === 1 ? 'card' : 'cards'}</span><span class="grow"></span><button type="button" class="btn6" data-amact="shuffle" title="Shuffle all back into the deck" aria-label="Shuffle all back into the deck"${A.pile.length ? '' : ' disabled'}>${REC_ICON}</button></div><div class="pilelist">${A.pile.length ? A.pile.map(cell).join('') : '<p class="mrow">Nothing here.</p>'}</div>`;
+    body = amPileBody(S.amd || { pile: [], disc: 0 }, esc);
   } else if (S.modal === 'pile') {
     const z = S.pileZ === 'lost' ? 'lost' : 'disc';
     title = z === 'lost' ? 'Lost' : 'Discard'; big = ' big';

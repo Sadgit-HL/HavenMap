@@ -2497,7 +2497,7 @@ registerMenu({
   title: el => el.title || 'Attack modifier card',
   actions: el => { const z = el.querySelector('[data-amzoom]'); return [{ label: 'Zoom', disabled: !z, run: () => { pm.amZoom = z.dataset.amzoom; render(); } }]; },
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && pm.modal) { closePm(); render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && monView.pile) { monView.pile = false; render(); } else if (e.key === 'Escape' && pm.modal) { closePm(); render(); } });
 main.addEventListener('change', e => {
   if (e.target.matches?.('[data-histkind]')) { pm.histKind = e.target.value; render(); }
   else if (e.target.matches?.('[data-supto]')) { pm.supTo = e.target.value; render(); }
@@ -2940,6 +2940,14 @@ main.addEventListener('click', async e => {
   if (!q('.mon') || !record) return;
   e.stopImmediatePropagation();
   const g = monView.amg === 'a' ? 'a' : 'm', d = sel => q(sel)?.dataset;
+  if (monView.pile) {                                                                         // the discard pile of the modifier deck is open
+    if (q('[data-monpileclose]') || e.target.matches('.mon > .mmodal')) { monView.pile = false; render(); return; }
+    const pa = q('.mmodal [data-amact]'), pcell = q('.mmodal .amcell');
+    if (pa) { if (!pa.disabled) commit(ed.monAm(record, g, pa.dataset.amact, pa.dataset.key), amHow(pa.dataset.amact)); return; }
+    if (pcell) { commit(ed.monAm(record, g, 'ret', pcell.dataset.amcell), amHow('ret')); return; }
+    if (q('.mmodal')) return;
+  }
+  if (q('[data-monpile]') || q('.amv .discarea')) { monView.pile = true; render(); return; }
   if (q('[data-monlv]')) { commit(ed.monSetLevel(record, scenarioLevel(record) + Number(d('[data-monlv]').monlv))); return; }   // the scenario level, stored as the difficulty
   if (q('[data-monlvauto]')) { commit(ed.monSetLevel(record, null)); return; }
   if (q('[data-monend]')) { commit(ed.monEndRound(record)); return; }

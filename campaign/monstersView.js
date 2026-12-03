@@ -5,7 +5,7 @@ import { imageFile } from '../scripts/images.js';
 import { MONSTERS, MON_MAX, monOf, monsterById, deckSlug, deckCards, deckState, deckNeedsShuffle, deckRollCode, monSlugs } from '../scripts/campaign/monsters.js';
 import { drawState, amOwner, amdRollCode, shuffleDue, canDraw } from '../scripts/campaign/amdDeck.js';
 import { normalDifficulty, scenarioLevel, scenarioLevelRange, scenarioScaling } from '../scripts/campaign/record.js';
-import { amViewHtml, amModeBtn } from './playmat.js';
+import { amViewHtml, amModeBtn, amPileBody } from './playmat.js';
 import { appRoll, onlyApp, onlyGeek } from './rollmode.js';
 
 const UP = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -55,7 +55,7 @@ export function monstersHtml(r, V, esc) {
   const strip = `<span class="mamdeck"><span class="lab">Deck &middot; <b>${A.pool}</b></span><button type="button" class="btn6"${onlyGeek()} data-code="${esc(amdRollCode(A.faces))}" title="Copy GeekRoller code" aria-label="Copy GeekRoller code"${A.faces.length ? '' : ' disabled'}>${DICE}</button></span>
     <button type="button" class="btn6 mamdraw" data-amact="rdraw"${onlyApp()}${canDraw(A) ? '' : ' disabled'} title="${canDraw(A) ? 'Draw AMD card' : 'Nothing left to draw'}" aria-label="Draw a random card of the deck"><img src="${imageFile('images/common/icons/draw', '../')}" width="20" height="19" alt="" draggable="false"></button>${amModeBtn(mode, ' btn6 mammode')}
     <span class="mamchips" aria-label="Cards left in the deck: a click draws the card">${chips || '<span class="lab">Empty</span>'}</span>
-    <span class="mamdisc" title="Last discarded card"><span class="lab">Discard &middot; <b>${A.disc}</b></span>${A.top?.img ? `<img src="${esc(A.top.img)}" alt="${esc(A.top.face ?? '')}" draggable="false">` : A.top?.card ? `<span class="mamtop"><span class="amslot" data-keep data-amslot="${esc(A.top.key)}"></span></span>` : '<span class="mamempty"></span>'}</span>
+    <button type="button" class="mamdisc" data-monpile title="Open the discard"><span class="lab">Discard &middot; <b>${A.disc}</b></span>${A.top?.img ? `<img src="${esc(A.top.img)}" alt="${esc(A.top.face ?? '')}" draggable="false">` : A.top?.card ? `<span class="mamtop"><span class="amslot" data-keep data-amslot="${esc(A.top.key)}"></span></span>` : '<span class="mamempty"></span>'}</button>
     <button type="button" class="btn6" data-amact="shuffle" title="${shuffleDue(A) ? 'A x2 or Miss was drawn, or nothing is left to draw: shuffle the discard back into the deck' : 'Shuffle the discard back into the deck'}" aria-label="Shuffle the discard back into the deck">${SHUFFLE}${shuffleDue(A) ? '<i class="amdot" aria-hidden="true"></i>' : ''}</button>`;
   const amd = `<section class="monam${open ? ' open' : ''}"><div class="monamhd">${tog}${open ? imb : strip}<button type="button" class="btn6 mamtog" data-monamopen aria-expanded="${open}" title="${open ? 'Close the full deck view' : 'Open the full deck view'}" aria-label="${open ? 'Close the full deck view' : 'Open the full deck view'}">${open ? COLLAPSE : EXPAND}</button></div><div class="monamv" data-amg="${g}">${amViewHtml(A, esc, !!V.amEdit, mode)}</div></section>`;
 
@@ -81,5 +81,6 @@ export function monstersHtml(r, V, esc) {
       <div class="mrow">${row}</div>
     </article>`;
   };
-  return `<div class="pm mon">${bar}<section class="mongrid">${m.types.map(panel).join('')}</section>${amd}</div>`;
+  const pile = V.pile ? `<div class="mmodal" role="dialog" aria-modal="true" aria-label="Modifier discard"><div class="mmodalbox big"><button type="button" class="mmodalx" data-monpileclose aria-label="Close">&times;</button><h2>${g === 'a' ? 'Ally' : 'Monster'} modifier discard</h2>${amPileBody(A, esc)}</div></div>` : '';
+  return `<div class="pm mon">${bar}<section class="mongrid">${m.types.map(panel).join('')}</section>${amd}${pile}</div>`;
 }

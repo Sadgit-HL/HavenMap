@@ -38,6 +38,7 @@
 .pm.mon .mamtog { margin-left:auto; width:34px; padding:0; justify-content:center; flex:none; }
 .pm.mon .monam:not(.open) .monamv { display:none; }
 .pm.mon .mamdeck, .pm.mon .mamdisc { display:inline-flex; align-items:center; gap:8px; flex:none; }
+.pm.mon button.mamdisc { background:none; border:0; padding:0; color:inherit; font:inherit; cursor:pointer; }
 .pm.mon .mamdeck .btn6 { width:34px; padding:0; justify-content:center; }
 .pm.mon .mamchips { display:flex; gap:6px; min-width:0; flex:1 1 auto; overflow-x:auto; padding:4px 2px; scrollbar-width:thin; }
 .pm.mon .mamc { position:relative; flex:none; height:58px; aspect-ratio:3 / 2; padding:0; overflow:hidden; border:1px solid var(--line); border-radius:6px; background:#120f0b; color:var(--text); cursor:pointer; }
