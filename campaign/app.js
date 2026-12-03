@@ -379,9 +379,12 @@ function overview(r) {
     <section class="card"><h3>Players${modalBtn('data-pl-open', 'players')}</h3>${r.players.length ? `<div class="chips">${r.players.map(p => chip(p.name)).join('')}</div>` : noneText('No players yet.')}</section>
     <section class="card ovwide"><h3>Retired characters${modalBtn('data-ret-open', 'retired characters')}</h3>${r.retired.length ? ovTable(['Class', 'Player', 'Name', '<span class="num">Lv</span>', '<span class="num">Perks</span>', '<span class="num">Masteries</span>'],
       r.retired.map(x => `<tr><td>${esc(x.cls)}</td><td>${esc(x.player ?? '')}</td><td>${esc(x.name ?? '')}</td><td class="num">${esc(x.lv ?? '')}</td><td class="num">${esc(x.perks ?? '')}</td><td class="num">${esc(x.masteries ?? '')}</td></tr>`)) : noneText('No retired characters yet.')}</section>
-    <section class="card"><h3>Campaign stickers${modalBtn('data-stk-open', 'campaign stickers')}</h3>${r.stk.length ? `<div class="stickers">${r.stk.map(s => {
-      const st = STICKERS.find(x => x.name.toLowerCase() === String(s).toLowerCase());
-      return st ? `<figure class="sticker"><img src="${esc(st.img)}" alt="" loading="lazy"><figcaption>${esc(st.name)}</figcaption></figure>` : chip(s, 'warn');
+    <section class="card"><h3>Campaign stickers${modalBtn('data-stk-open', 'campaign stickers')}</h3>${r.stk.length ? `<div class="stickers">${[...new Set(r.stk.map(s => String(s).toLowerCase()))].map(key => {
+      const st = STICKERS.find(x => x.name.toLowerCase() === key);
+      if (!st) return chip(r.stk.find(s => String(s).toLowerCase() === key), 'warn');
+      const max = ed.stickerMax(st.name), have = ed.stickerCount(r, st.name);
+      const boxes = max > 1 ? `<div class="stkboxes">${Array.from({ length: max }, (_, i) => `<input type="checkbox" data-stk-copy="${esc(st.name)}" data-i="${i}" aria-label="${esc(`${st.name}: copy ${i + 1}`)}" ${i < have ? 'checked' : ''}>`).join('')}</div>` : '';
+      return `<figure class="sticker"><img src="${esc(st.img)}" alt="" loading="lazy"><figcaption>${esc(st.name)}</figcaption>${boxes}</figure>`;
     }).join('')}</div>` : noneText('No stickers yet.')}</section>
   </div>
   </div>`;
@@ -1463,7 +1466,11 @@ checkModal({
     const extra = record.stk.filter(n => !known.has(String(n).toLowerCase()));
     return [...STICKERS.map(t => t.name), ...extra].map(name => ({ name, img: STICKERS.find(t => t.name === name)?.img, on: { on: have.has(String(name).toLowerCase()) } }));
   },
-  set: (r, n, _k, on) => (on ? ed.addSticker(r, n) : ed.removeSticker(r, n)),
+  set: (r, n, _k, on) => ed.setStickerCount(r, n, on ? 1 : 0),             // the modal holds the first copy; further copies are the boxes on the Overview card
+});
+main.addEventListener('change', e => {
+  const b = e.target.closest?.('[data-stk-copy]');
+  if (b) commit(ed.setStickerCount(record, b.dataset.stkCopy, Number(b.dataset.i) + (b.checked ? 1 : 0)));
 });
 checkModal({
   id: 'clsModal', title: 'Classes', openAttr: 'data-cls-open', cols: [{ key: 'avail', label: 'Available' }, { key: 'unl', label: 'Unlocked' }],

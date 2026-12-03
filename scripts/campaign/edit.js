@@ -313,18 +313,30 @@ export function finishEvent(r, kind, where) {
 
 // --- campaign stickers ------------------------------------------------------------------------------------------
 
-// Add a campaign sticker (record.stk holds the sticker names). Only known stickers, each at most once.
-export function addSticker(r, name) {
+// Campaign stickers that can be gained several times (record.stk then holds the name once per copy). Hand-kept: STICKERS is generated.
+export const STICKER_MAX = { 'activating the device': 6, 'ancient technology': 5, 'end of gloom': 3 };
+export const stickerMax = name => STICKER_MAX[String(name ?? '').trim().toLowerCase()] || 1;
+export const stickerCount = (r, name) => r.stk.filter(v => String(v).toLowerCase() === String(name ?? '').trim().toLowerCase()).length;
+
+// Set how many copies of a campaign sticker the party has (record.stk holds the sticker names). Only known stickers, clamped to 0..stickerMax.
+export function setStickerCount(r, name, count) {
   const st = STICKERS.find(s => s.name.toLowerCase() === String(name ?? '').trim().toLowerCase());
-  if (!st || r.stk.some(v => String(v).toLowerCase() === st.name.toLowerCase())) return r;
-  return edit(r, x => { x.stk = [...x.stk, st.name]; });
+  const nm = st ? st.name : String(name ?? '').trim();                                                    // unknown labels in an old record can still be removed, not added
+  const n = Math.max(0, Math.min(st ? stickerMax(nm) : 0, Math.trunc(Number(count)) || 0));
+  if (!nm || n === stickerCount(r, nm)) return r;
+  return edit(r, x => {
+    const same = v => String(v).toLowerCase() === nm.toLowerCase();
+    const at = x.stk.findIndex(same), rest = x.stk.filter(v => !same(v));
+    const i = at < 0 ? rest.length : at;
+    x.stk = n ? [...rest.slice(0, i), ...Array(n).fill(nm), ...rest.slice(i)] : rest;
+  });
 }
 
-export function removeSticker(r, name) {
-  const key = String(name ?? '').toLowerCase();
-  if (!r.stk.some(v => String(v).toLowerCase() === key)) return r;
-  return edit(r, x => { x.stk = x.stk.filter(v => String(v).toLowerCase() !== key); });
-}
+// One more copy (one at most for stickers that are not repeatable).
+export function addSticker(r, name) { return setStickerCount(r, name, stickerCount(r, name) + 1); }
+
+// One copy less.
+export function removeSticker(r, name) { return setStickerCount(r, name, stickerCount(r, name) - 1); }
 
 // --- unlocked classes ------------------------------------------------------------------------------------------
 
